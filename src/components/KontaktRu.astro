@@ -1,47 +1,90 @@
 ---
 import { bueroMoskau as b } from '../config';
+import { getLang } from '../i18n/ui';
 import logoElconTech from '../assets/logos/elcon-tech.svg';
 
-/* Kontakt Russland: Büro in Moskau, Inhalt auf Russisch.
+/* Kontakt Russland: Büro in Moskau.
  *
- * Steht unter /kontakt-ru/ (deutscher Seitenrahmen) und /en/contact-ru/
- * (englischer Seitenrahmen); der Inhalt ist in beiden Fällen derselbe
- * russische Text, deshalb lang="ru" auf dem Abschnitt. Angaben zum Büro und
- * zu den Ansprechpartnern stehen in src/config.ts (bueroMoskau).
+ * Steht unter /kontakt-ru/ (deutsch) und /en/contact-ru/ (englisch); die
+ * Sprache kommt wie überall aus der Adresse. Angaben zum Büro und zu den
+ * Ansprechpartnern stehen in src/config.ts (bueroMoskau).
  *
- * Das Formular ist die russische Übersetzung des deutschen Anfrageformulars,
- * geht aber an das Büro in Moskau (elconmos@gmail.com): Das Feld "ziel"
- * steuert den Empfänger im Endpunkt, `empfaenger` den Weg über das
- * E-Mail-Programm. */
+ * Das Formular geht über FormSubmit an das Büro in Moskau
+ * (elconmos@gmail.com), nicht an info@elcon-led.com. */
+
+const lang = getLang(Astro.url);
+
+const T = {
+  de: {
+    eyebrow: 'Kontakt · Russland',
+    titel: 'Projekt anfragen',
+    intro: 'Schildern Sie uns Ihr Vorhaben – wir melden uns mit einem festen Ansprechpartner zurück.',
+    telefon: 'Telefon', mobil: 'Mobil',
+    name: 'Name', firma: 'Unternehmen', email: 'E-Mail', tel: 'Telefon',
+    standort: 'Standort des Projekts', standortPh: 'Ort oder Region',
+    beschreibung: 'Projektbeschreibung', beschreibungPh: 'Ziel des Vorhabens\nArt des Vorhabens\nGewerke',
+    anhang: 'Unterlagen anhängen', waehlen: 'Dateien auswählen', ziehen: 'oder hierher ziehen',
+    hinweis: 'PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF oder IFC · zusammen höchstens 10 MB',
+    senden: 'Anfrage senden',
+    hilfeTitel: 'Was uns bei Ihrer Anfrage hilft',
+    hilfeIntro: 'Je genauer wir Ihr Vorhaben kennen, desto belastbarer fällt unsere Rückmeldung aus. Hilfreich sind Angaben zu:',
+    hilfe: [
+      ['Art des Vorhabens', ' – Neubau, Umbau im laufenden Betrieb oder Sanierung im Bestand'],
+      ['Gewerken', ', die Sie vergeben möchten, und ob wir sie gebündelt übernehmen sollen'],
+      ['Standort', ' und geplantem Zeitrahmen'],
+      ['Projektphase', ' – erste Idee, laufende Planung oder fertige Ausschreibung'],
+      ['vorhandenen Unterlagen', ' wie Leistungsverzeichnis, Plänen oder Bestandsaufnahmen'],
+    ],
+  },
+  en: {
+    eyebrow: 'Contact · Russia',
+    titel: 'Enquire about a project',
+    intro: 'Tell us about your project — we will come back to you with a dedicated point of contact.',
+    telefon: 'Phone', mobil: 'Mobile',
+    name: 'Name', firma: 'Company', email: 'Email', tel: 'Phone',
+    standort: 'Project location', standortPh: 'Town or region',
+    beschreibung: 'Project description', beschreibungPh: 'Aim of the project\nType of project\nTrades',
+    anhang: 'Attach documents', waehlen: 'Choose files', ziehen: 'or drag them here',
+    hinweis: 'PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF or IFC · up to 10 MB in total',
+    senden: 'Send enquiry',
+    hilfeTitel: 'What helps us with your enquiry',
+    hilfeIntro: 'The more we know about your project, the more solid our response will be. It helps to tell us about:',
+    hilfe: [
+      ['the type of project', ' — a new build, a conversion during ongoing operation, or a refurbishment of an existing building'],
+      ['the trades', ' you want to award, and whether we should take them on as a bundle'],
+      ['the location', ' and the planned timescale'],
+      ['the project phase', ' — a first idea, a design in progress, or a completed tender'],
+      ['the documents available', ', such as a bill of quantities, drawings or surveys'],
+    ],
+  },
+}[lang];
 
 const initialen = (name: string) =>
   name.split(' ').map((t) => t.charAt(0)).join('').slice(0, 2).toUpperCase();
 ---
 
-<section id="kontakt-ru" class="contact" lang="ru">
+<section id="kontakt-ru" class="contact">
   <div class="wrap kontakt-raster">
     <div class="contact-info">
-      <p class="eyebrow">Контакты · Россия</p>
-      <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;margin:0 0 1rem;">Запросить проект</h1>
-      <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">Расскажите нам о своём проекте — мы свяжемся с вами и назначим постоянное контактное лицо.</p>
+      <p class="eyebrow">{T.eyebrow}</p>
+      <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;margin:0 0 1rem;">{T.titel}</h1>
+      <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">{T.intro}</p>
       <img class="kontakt-ru-logo" src={logoElconTech.src} width="1600" height="422" alt="ELCON TECH" />
       <h3>{b.name}</h3>
       <ul class="contact-list">
-        <li>{b.strasse}</li>
-        <li>{b.zusatz}</li>
-        <li>{b.ort}</li>
-        <li>Телефон: <a href={`tel:${b.telefonHref}`}>{b.telefon}</a></li>
+        {b.adresse[lang].map((zeile) => <li>{zeile}</li>)}
+        <li>{T.telefon}: <a href={`tel:${b.telefonHref}`}>{b.telefon}</a></li>
         <li><a href={`mailto:${b.email}`}>{b.email}</a></li>
       </ul>
       <div class="kontaktpersonen">
         {b.personen.map((p) => (
           <article class="kontaktperson">
-            <span class="kontaktperson-initialen" aria-hidden="true">{initialen(p.name)}</span>
+            <span class="kontaktperson-initialen" aria-hidden="true">{initialen(p.name[lang])}</span>
             <div class="kontaktperson-text">
-              <p class="kontaktperson-name">{p.name}</p>
-              <p class="kontaktperson-funktion">{p.funktion}</p>
+              <p class="kontaktperson-name">{p.name[lang]}</p>
+              <p class="kontaktperson-funktion">{p.funktion[lang]}</p>
               <ul class="kontaktperson-wege">
-                <li>Моб.: <a href={`tel:${p.mobilHref}`}>{p.mobil}</a></li>
+                <li>{T.mobil}: <a href={`tel:${p.mobilHref}`}>{p.mobil}</a></li>
               </ul>
             </div>
           </article>
@@ -49,45 +92,44 @@ const initialen = (name: string) =>
       </div>
     </div>
     <form class="request" id="requestForm">
-      <input type="hidden" name="lang" value="ru">
-      <input type="hidden" name="ziel" value="moskau">
+      <input type="hidden" name="lang" value={lang}>
       <div class="form-row">
         <div class="field">
-          <label for="fname">Имя <span class="pflicht" aria-hidden="true">*</span></label>
+          <label for="fname">{T.name} <span class="pflicht" aria-hidden="true">*</span></label>
           <input id="fname" name="name" type="text" autocomplete="name" required>
         </div>
         <div class="field">
-          <label for="fcompany">Компания</label>
+          <label for="fcompany">{T.firma}</label>
           <input id="fcompany" name="company" type="text" autocomplete="organization">
         </div>
       </div>
       <div class="form-row">
         <div class="field">
-          <label for="fmail">Электронная почта <span class="pflicht" aria-hidden="true">*</span></label>
+          <label for="fmail">{T.email} <span class="pflicht" aria-hidden="true">*</span></label>
           <input id="fmail" name="email" type="email" autocomplete="email" required>
         </div>
         <div class="field">
-          <label for="fphone">Телефон</label>
+          <label for="fphone">{T.tel}</label>
           <input id="fphone" name="phone" type="tel" autocomplete="tel">
         </div>
       </div>
       <div class="field">
-        <label for="flocation">Местоположение объекта</label>
-        <input id="flocation" name="location" type="text" placeholder="Город или регион">
+        <label for="flocation">{T.standort}</label>
+        <input id="flocation" name="location" type="text" placeholder={T.standortPh}>
       </div>
       <div class="field field-beschreibung">
-        <label for="fmsg">Описание проекта <span class="pflicht" aria-hidden="true">*</span></label>
+        <label for="fmsg">{T.beschreibung} <span class="pflicht" aria-hidden="true">*</span></label>
         <textarea
           id="fmsg"
           name="message"
           required
-          lang="ru"
+          lang={lang}
           spellcheck="true"
-          placeholder={"Цель проекта\nТип проекта\nРазделы работ"}
+          placeholder={T.beschreibungPh}
         ></textarea>
       </div>
       <div class="field">
-        <label for="ffiles">Приложить документы</label>
+        <label for="ffiles">{T.anhang}</label>
         <div class="upload" id="uploadFeld">
           <input
             id="ffiles"
@@ -98,14 +140,14 @@ const initialen = (name: string) =>
             accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.heic,.heif,.zip,.dwg,.dxf,.ifc"
           >
           <p class="upload-text">
-            <strong>Выберите файлы</strong> или перетащите их сюда
+            <strong>{T.waehlen}</strong> {T.ziehen}
           </p>
         </div>
-        <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF или IFC · не более 10 МБ в сумме</p>
+        <p class="upload-hinweis" id="uploadHinweis">{T.hinweis}</p>
         <ul class="upload-liste" id="uploadListe" hidden></ul>
       </div>
 
-      <button type="submit" class="cta-btn primary" style="justify-content:center;">Отправить запрос</button>
+      <button type="submit" class="cta-btn primary" style="justify-content:center;">{T.senden}</button>
       <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
     </form>
   </div>
@@ -113,14 +155,10 @@ const initialen = (name: string) =>
   <div class="wrap">
     <div class="kontakt-hilfe">
       <div class="kontakt-hilfe-kopf">
-        <h2>Что поможет нам при обработке вашего запроса</h2>
-        <p>Чем точнее мы знаем ваш проект, тем обоснованнее будет наш ответ. Полезны сведения о следующем:</p>
+        <h2>{T.hilfeTitel}</h2>
+        <p>{T.hilfeIntro}</p>
         <ul>
-          <li><strong>тип проекта</strong> — новое строительство, реконструкция без остановки эксплуатации или санация существующего здания</li>
-          <li><strong>разделы работ</strong>, которые вы хотите поручить, и следует ли нам взять их на себя комплексно</li>
-          <li><strong>местоположение</strong> и планируемые сроки</li>
-          <li><strong>стадия проекта</strong> — первая идея, идущее проектирование или готовая тендерная документация</li>
-          <li><strong>имеющиеся документы</strong>, например ведомость объёмов работ, чертежи или результаты обследования</li>
+          {T.hilfe.map(([fett, rest]) => <li><strong>{fett}</strong>{rest}</li>)}
         </ul>
       </div>
     </div>
@@ -128,27 +166,46 @@ const initialen = (name: string) =>
 </section>
 
 <script>
-  import { anfrageformular } from '../scripts/anfrageformular';
+  import { anfrageformular, type FormularTexte } from '../scripts/anfrageformular';
 
-  anfrageformular({
-    vorbelegung: { art: 'Объект', gewerke: 'Разделы работ', phase: 'Стадия проекта' },
-    entfernen: (n) => 'Удалить ' + n,
-    zuGross: (g) => `Общий размер файлов — ${g}, допустимо не более 10 МБ. Пожалуйста, удалите один из файлов или отправьте его отдельно по электронной почте.`,
-    sendet: 'Запрос отправляется …',
-    danke: 'Спасибо — ваш запрос получен. Мы свяжемся с вами.',
-    mailProgramm: 'Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, отправьте его оттуда.',
-    mailProgrammMitDateien: (n) => `Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, приложите к письму документы (${n}) и отправьте его.`,
-    fehlerEingabe: 'Пожалуйста, проверьте имя, адрес электронной почты и описание проекта.',
-    fehlerGroesse: 'Общий размер вложений превышает 10 МБ. Пожалуйста, удалите один из файлов.',
-    fehlerTyp: 'Один из форматов файлов не поддерживается. Допустимы PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF и IFC.',
-    fehlerVersand: 'Отправить запрос не удалось. Пожалуйста, напишите нам напрямую на elconmos@gmail.com и приложите документы к письму.',
-    felder: { name: 'Имя', firma: 'Компания', email: 'Эл. почта', telefon: 'Телефон', standort: 'Местоположение' },
-    betreff: 'Запрос по проекту через сайт',
-    anhangHinweis: (n) => `Документы (пожалуйста, приложите): ${n}`,
-    empfaenger: 'elconmos@gmail.com',
-    /* Direktversand über FormSubmit an das Büro in Moskau. */
-    formsubmit: 'elconmos@gmail.com',
-  });
+  const AN = 'elconmos@gmail.com';
+  const TEXTE: Record<string, Omit<FormularTexte, 'formsubmit' | 'empfaenger'>> = {
+    de: {
+      vorbelegung: { art: 'Vorhaben', gewerke: 'Gewerke', phase: 'Projektphase' },
+      entfernen: (n) => n + ' entfernen',
+      zuGross: (g) => `Die Dateien sind zusammen ${g} groß – möglich sind 10 MB. Bitte entfernen Sie eine Datei oder senden Sie sie separat per E-Mail.`,
+      sendet: 'Anfrage wird gesendet …',
+      danke: 'Vielen Dank – Ihre Anfrage ist bei uns eingegangen. Wir melden uns zurück.',
+      mailProgramm: `Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an ${AN}. Bitte senden Sie sie dort ab.`,
+      mailProgrammMitDateien: (n) => `Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an ${AN}. Bitte hängen Sie dort Ihre Unterlagen an (${n}) und senden Sie die E-Mail ab.`,
+      fehlerEingabe: 'Bitte prüfen Sie Name, E-Mail-Adresse und Projektbeschreibung.',
+      fehlerGroesse: 'Die Anhänge sind zusammen größer als 10 MB. Bitte entfernen Sie eine Datei.',
+      fehlerTyp: 'Ein Dateiformat wird nicht unterstützt. Erlaubt sind PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF und IFC.',
+      fehlerVersand: `Der Versand ist fehlgeschlagen. Bitte schreiben Sie uns direkt an ${AN} und hängen Sie Ihre Unterlagen dort an.`,
+      felder: { name: 'Name', firma: 'Unternehmen', email: 'E-Mail', telefon: 'Telefon', standort: 'Standort' },
+      betreff: 'Projektanfrage über die Website (Kontakt Russland)',
+      anhangHinweis: (n) => `Unterlagen (bitte anhängen): ${n}`,
+    },
+    en: {
+      vorbelegung: { art: 'Project', gewerke: 'Trades', phase: 'Project phase' },
+      entfernen: (n) => 'Remove ' + n,
+      zuGross: (g) => `Your files add up to ${g} — the limit is 10 MB. Please remove a file or send it separately by email.`,
+      sendet: 'Sending your enquiry …',
+      danke: 'Thank you — we have received your enquiry and will get back to you.',
+      mailProgramm: `Your email program will open with the prepared enquiry to ${AN}. Please send it from there.`,
+      mailProgrammMitDateien: (n) => `Your email program will open with the prepared enquiry to ${AN}. Please attach your documents there (${n}) and send the email.`,
+      fehlerEingabe: 'Please check your name, email address and project description.',
+      fehlerGroesse: 'Your attachments exceed 10 MB in total. Please remove a file.',
+      fehlerTyp: 'One file format is not supported. Allowed formats: PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF and IFC.',
+      fehlerVersand: `Sending failed. Please write to us directly at ${AN} and attach your documents there.`,
+      felder: { name: 'Name', firma: 'Company', email: 'Email', telefon: 'Phone', standort: 'Location' },
+      betreff: 'Project enquiry via the website (Contact Russia)',
+      anhangHinweis: (n) => `Documents (please attach): ${n}`,
+    },
+  };
+
+  const sprache = document.documentElement.lang in TEXTE ? document.documentElement.lang : 'de';
+  anfrageformular({ ...TEXTE[sprache], empfaenger: AN, formsubmit: AN });
 </script>
 
 <style>

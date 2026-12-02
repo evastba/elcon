@@ -3,12 +3,12 @@ import { LANGS } from '../../i18n/ui';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import KontaktRu from '../../components/KontaktRu.astro';
 
-/* Englischer Seitenrahmen um denselben russischen Inhalt wie /kontakt-ru/. */
+/* Englische Fassung von /kontakt-ru/ (Büro Moskau). */
 export function getStaticPaths() {
   return LANGS.filter((l) => l === 'en').map((lang) => ({ params: { lang } }));
 }
 ---
 
-<BaseLayout title="Контакты в России" description="ELCON в России: офис в Москве, проспект Вернадского, 103. Телефон, электронная почта и форма запроса.">
+<BaseLayout title="Contact Russia" description="ELCON in Russia: office in Moscow, Prospekt Vernadskogo 103. Phone, email and enquiry form.">
   <KontaktRu />
 </BaseLayout>

@@ -87,22 +87,31 @@ export const company = {
 } as const;
 
 /**
- * Büro in Moskau (Seite „Kontakt RU“, /kontakt-ru/ und /en/contact-ru/).
- *
- * Angaben vom Auftraggeber geliefert (02.12.2026), auf der Seite auf
- * Russisch. Firmenname wie geliefert in lateinischer Schrift.
+ * Büro in Moskau (Seite „Kontakt RU“: /kontakt-ru/ deutsch, /en/contact-ru/
+ * englisch). Angaben vom Auftraggeber geliefert (02.12.2026).
  */
 export const bueroMoskau = {
   name: 'OOO Elcon TECH',
-  strasse: 'проспект Вернадского, д. 103',
-  zusatz: 'подъезд 4, кв. 1/85',
-  ort: '119526 Москва',
+  adresse: {
+    de: ['Prospekt Wernadskogo 103', 'Whg. 1/85, Aufgang 4', '119526 Moskau', 'Russland'],
+    en: ['Prospekt Vernadskogo 103', 'Apt. 1/85, Entrance 4', '119526 Moscow', 'Russia'],
+  },
   telefon: '+7 499 739 96 63',
   telefonHref: '+74997399663',
   email: 'elconmos@gmail.com',
   personen: [
-    { name: 'Ольга Цыпленкова', funktion: 'Генеральный директор', mobil: '+7 916 020 77 36', mobilHref: '+79160207736' },
-    { name: 'Хилмия Мецинович', funktion: 'Руководитель проектов / инженер', mobil: '+7 916 900 27 65', mobilHref: '+79169002765' },
+    {
+      name: { de: 'Olga Tsyplenkova', en: 'Olga Tsyplenkova' },
+      funktion: { de: 'Geschäftsführerin', en: 'Managing Director' },
+      mobil: '+7 916 020 77 36',
+      mobilHref: '+79160207736',
+    },
+    {
+      name: { de: 'Hilmija Mecinovic', en: 'Hilmija Mecinovic' },
+      funktion: { de: 'Projektmanager / Ingenieur', en: 'Project Manager / Engineer' },
+      mobil: '+7 916 900 27 65',
+      mobilHref: '+79169002765',
+    },
   ],
 } as const;
 
