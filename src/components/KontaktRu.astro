@@ -101,7 +101,7 @@ const initialen = (name: string) =>
             <strong>Выберите файлы</strong> или перетащите их сюда
           </p>
         </div>
-        <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF или IFC · не более 15 МБ в сумме</p>
+        <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF или IFC · не более 10 МБ в сумме</p>
         <ul class="upload-liste" id="uploadListe" hidden></ul>
       </div>
 
@@ -133,24 +133,21 @@ const initialen = (name: string) =>
   anfrageformular({
     vorbelegung: { art: 'Объект', gewerke: 'Разделы работ', phase: 'Стадия проекта' },
     entfernen: (n) => 'Удалить ' + n,
-    zuGross: (g) => `Общий размер файлов — ${g}, допустимо не более 15 МБ. Пожалуйста, удалите один из файлов или отправьте его отдельно по электронной почте.`,
+    zuGross: (g) => `Общий размер файлов — ${g}, допустимо не более 10 МБ. Пожалуйста, удалите один из файлов или отправьте его отдельно по электронной почте.`,
     sendet: 'Запрос отправляется …',
     danke: 'Спасибо — ваш запрос получен. Мы свяжемся с вами.',
     mailProgramm: 'Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, отправьте его оттуда.',
     mailProgrammMitDateien: (n) => `Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, приложите к письму документы (${n}) и отправьте его.`,
     fehlerEingabe: 'Пожалуйста, проверьте имя, адрес электронной почты и описание проекта.',
-    fehlerGroesse: 'Общий размер вложений превышает 15 МБ. Пожалуйста, удалите один из файлов.',
+    fehlerGroesse: 'Общий размер вложений превышает 10 МБ. Пожалуйста, удалите один из файлов.',
     fehlerTyp: 'Один из форматов файлов не поддерживается. Допустимы PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF и IFC.',
     fehlerVersand: 'Отправить запрос не удалось. Пожалуйста, напишите нам напрямую на elconmos@gmail.com и приложите документы к письму.',
     felder: { name: 'Имя', firma: 'Компания', email: 'Эл. почта', telefon: 'Телефон', standort: 'Местоположение' },
     betreff: 'Запрос по проекту через сайт',
     anhangHinweis: (n) => `Документы (пожалуйста, приложите): ${n}`,
     empfaenger: 'elconmos@gmail.com',
-    /* Direktversand über den Endpunkt bei Cloudflare (Brevo). Kontakt DE
-       nutzt vorerst weiter das E-Mail-Programm. Antwortet der Endpunkt nicht
-       oder ist Brevo noch nicht eingerichtet (503), greift ebenfalls das
-       E-Mail-Programm — es geht keine Anfrage verloren. */
-    endpunkt: 'https://elcon.pages.dev/api/anfrage',
+    /* Direktversand über FormSubmit an das Büro in Moskau. */
+    formsubmit: 'elconmos@gmail.com',
   });
 </script>
 

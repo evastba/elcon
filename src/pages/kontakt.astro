@@ -79,7 +79,7 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
               <strong>Dateien auswählen</strong> oder hierher ziehen
             </p>
           </div>
-          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF oder IFC · zusammen höchstens 15 MB</p>
+          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF oder IFC · zusammen höchstens 10 MB</p>
           <ul class="upload-liste" id="uploadListe" hidden></ul>
         </div>
 
@@ -113,18 +113,19 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
   anfrageformular({
     vorbelegung: { art: 'Vorhaben', gewerke: 'Gewerke', phase: 'Projektphase' },
     entfernen: (n) => n + ' entfernen',
-    zuGross: (g) => `Die Dateien sind zusammen ${g} groß – möglich sind 15 MB. Bitte entfernen Sie eine Datei oder senden Sie sie separat per E-Mail.`,
+    zuGross: (g) => `Die Dateien sind zusammen ${g} groß – möglich sind 10 MB. Bitte entfernen Sie eine Datei oder senden Sie sie separat per E-Mail.`,
     sendet: 'Anfrage wird gesendet …',
     danke: 'Vielen Dank – Ihre Anfrage ist bei uns eingegangen. Wir melden uns zurück.',
     mailProgramm: 'Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an info@elcon-led.com. Bitte senden Sie sie dort ab.',
     mailProgrammMitDateien: (n) => `Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an info@elcon-led.com. Bitte hängen Sie dort Ihre Unterlagen an (${n}) und senden Sie die E-Mail ab.`,
     fehlerEingabe: 'Bitte prüfen Sie Name, E-Mail-Adresse und Projektbeschreibung.',
-    fehlerGroesse: 'Die Anhänge sind zusammen größer als 15 MB. Bitte entfernen Sie eine Datei.',
+    fehlerGroesse: 'Die Anhänge sind zusammen größer als 10 MB. Bitte entfernen Sie eine Datei.',
     fehlerTyp: 'Ein Dateiformat wird nicht unterstützt. Erlaubt sind PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF und IFC.',
     fehlerVersand: 'Der Versand ist fehlgeschlagen. Bitte schreiben Sie uns direkt an info@elcon-led.com und hängen Sie Ihre Unterlagen dort an.',
     felder: { name: 'Name', firma: 'Unternehmen', email: 'E-Mail', telefon: 'Telefon', standort: 'Standort' },
     betreff: 'Projektanfrage über die Website',
     anhangHinweis: (n) => `Unterlagen (bitte anhängen): ${n}`,
+    formsubmit: 'info@elcon-led.com',
   });
 </script>
 

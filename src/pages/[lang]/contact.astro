@@ -94,7 +94,7 @@ const lang = getLang(Astro.url);
               <strong>Choose files</strong> or drag them here
             </p>
           </div>
-          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF or IFC · up to 15 MB in total</p>
+          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF or IFC · up to 10 MB in total</p>
           <ul class="upload-liste" id="uploadListe" hidden></ul>
         </div>
 
@@ -128,18 +128,19 @@ const lang = getLang(Astro.url);
   anfrageformular({
     vorbelegung: { art: 'Project', gewerke: 'Trades', phase: 'Project phase' },
     entfernen: (n) => 'Remove ' + n,
-    zuGross: (g) => `Your files add up to ${g} — the limit is 15 MB. Please remove a file or send it separately by email.`,
+    zuGross: (g) => `Your files add up to ${g} — the limit is 10 MB. Please remove a file or send it separately by email.`,
     sendet: 'Sending your enquiry …',
     danke: 'Thank you — we have received your enquiry and will get back to you.',
     mailProgramm: 'Your email program will open with the prepared enquiry to info@elcon-led.com. Please send it from there.',
     mailProgrammMitDateien: (n) => `Your email program will open with the prepared enquiry to info@elcon-led.com. Please attach your documents there (${n}) and send the email.`,
     fehlerEingabe: 'Please check your name, email address and project description.',
-    fehlerGroesse: 'Your attachments exceed 15 MB in total. Please remove a file.',
+    fehlerGroesse: 'Your attachments exceed 10 MB in total. Please remove a file.',
     fehlerTyp: 'One file format is not supported. Allowed formats: PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF and IFC.',
     fehlerVersand: 'Sending failed. Please write to us directly at info@elcon-led.com and attach your documents there.',
     felder: { name: 'Name', firma: 'Company', email: 'Email', telefon: 'Phone', standort: 'Location' },
     betreff: 'Project enquiry via the website',
     anhangHinweis: (n) => `Documents (please attach): ${n}`,
+    formsubmit: 'info@elcon-led.com',
   });
 </script>
 

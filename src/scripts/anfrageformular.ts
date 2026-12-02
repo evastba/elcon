@@ -1,7 +1,15 @@
 /**
  * Anfrageformular — gemeinsame Logik für alle Sprachfassungen.
  *
- * Versandweg:
+ * Versandweg mit `formsubmit` (derzeit alle Kontaktseiten):
+ * Das Formular wird ganz normal an FormSubmit (formsubmit.co) abgeschickt,
+ * mit Anhängen (zusammen höchstens 10 MB). FormSubmit stellt die Anfrage per
+ * E-Mail an die angegebene Adresse zu und leitet den Besucher danach mit
+ * ?gesendet=1 auf die Kontaktseite zurück; dort erscheint die Danke-Meldung.
+ * Eine neue Empfangsadresse muss bei FormSubmit einmalig über den Link in
+ * der ersten Mail bestätigt werden.
+ *
+ * Versandweg ohne `formsubmit` (Endpunkt, vorbereitet):
  * 1. Die Anfrage geht an den Endpunkt (Cloudflare Pages Function
  *    functions/api/anfrage.js), der sie per E-Mail an info@elcon-led.com
  *    schickt — mit oder ohne Anhänge. Die Adresse kommt aus
@@ -23,7 +31,7 @@
  */
 import { trackEvent } from './track';
 
-export const MAX_GESAMT = 15 * 1024 * 1024; // 15 MB
+export const MAX_GESAMT = 10 * 1024 * 1024; // 10 MB (Grenze von FormSubmit)
 
 export interface FormularTexte {
   vorbelegung: { art: string; gewerke: string; phase: string };
@@ -47,6 +55,9 @@ export interface FormularTexte {
   /** Adresse des Versand-Endpunkts für dieses Formular; Standard ist der
    *  gemeinsame Endpunkt (PUBLIC_ANFRAGE_URL bzw. /api/anfrage). */
   endpunkt?: string;
+  /** Empfangsadresse bei FormSubmit. Ist sie gesetzt, wird das Formular
+   *  direkt an FormSubmit abgeschickt (siehe oben). */
+  formsubmit?: string;
 }
 
 const ENDPUNKT: string = import.meta.env.PUBLIC_ANFRAGE_URL || '/api/anfrage';
@@ -60,6 +71,33 @@ const nichtVerfuegbar = (status: number) => status === 404 || status === 405 || 
 export function anfrageformular(t: FormularTexte) {
   const form = document.getElementById('requestForm') as HTMLFormElement | null;
   if (!form) return;
+
+  if (t.formsubmit) {
+    form.action = 'https://formsubmit.co/' + t.formsubmit;
+    form.method = 'post';
+    form.enctype = 'multipart/form-data';
+    const versteckt = (name: string, value: string) => {
+      const i = document.createElement('input');
+      i.type = name === '_honey' ? 'text' : 'hidden';
+      i.name = name;
+      i.value = value;
+      if (name === '_honey') {
+        i.tabIndex = -1;
+        i.autocomplete = 'off';
+        i.setAttribute('aria-hidden', 'true');
+        i.style.display = 'none';
+      }
+      form.appendChild(i);
+    };
+    const zurueck = new URL(location.pathname, location.origin);
+    zurueck.searchParams.set('gesendet', '1');
+    versteckt('_subject', t.betreff);
+    versteckt('_template', 'table');
+    versteckt('_captcha', 'false');
+    versteckt('_next', zurueck.href);
+    versteckt('_url', location.origin + location.pathname);
+    versteckt('_honey', '');
+  }
 
   /* Kommt der Besucher aus dem Leistungsfinder, steht seine Auswahl in der
      Adresse und wird in die Projektbeschreibung übernommen. */
@@ -85,6 +123,9 @@ export function anfrageformular(t: FormularTexte) {
   const eingabe = document.getElementById('ffiles') as HTMLInputElement;
   const liste = document.getElementById('uploadListe') as HTMLUListElement;
   const status = document.getElementById('formStatus') as HTMLParagraphElement;
+
+  /* Rückkehr von FormSubmit nach erfolgreichem Versand. */
+  const gesendet = new URLSearchParams(location.search).get('gesendet') === '1';
 
   /* FileList lässt sich nicht bearbeiten; die Auswahl wird hier geführt und
      über DataTransfer ins Eingabefeld zurückgeschrieben. */
@@ -112,6 +153,11 @@ export function anfrageformular(t: FormularTexte) {
   function melde(text: string, art: 'fehler' | 'erfolg' | 'hinweis' | null) {
     status.className = 'form-status' + (art ? ' ' + (art === 'fehler' ? 'ist-fehler' : 'ist-erfolg') : '');
     status.textContent = art ? text : '';
+  }
+  if (gesendet) {
+    melde(t.danke, 'erfolg');
+    status.scrollIntoView({ block: 'center' });
+    history.replaceState(null, '', location.pathname);
   }
 
   function uebernehmen() {
@@ -185,6 +231,14 @@ export function anfrageformular(t: FormularTexte) {
   }
 
   form.addEventListener('submit', async (e) => {
+    const gesamtVorab = dateien.reduce((s, d) => s + d.size, 0);
+    if (t.formsubmit) {
+      /* Normales Absenden an FormSubmit; nur bei zu großen Anhängen anhalten. */
+      if (gesamtVorab > MAX_GESAMT) { e.preventDefault(); melde(t.zuGross(lesbar(gesamtVorab)), 'fehler'); return; }
+      trackEvent('anfrage_abgesendet', { anhaenge: dateien.length, sprache: document.documentElement.lang });
+      melde(t.sendet, 'erfolg');
+      return;
+    }
     e.preventDefault();
     const gesamt = dateien.reduce((s, d) => s + d.size, 0);
     if (gesamt > MAX_GESAMT) { melde(t.zuGross(lesbar(gesamt)), 'fehler'); return; }
