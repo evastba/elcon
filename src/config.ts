@@ -87,6 +87,26 @@ export const company = {
 } as const;
 
 /**
+ * Büro in Moskau (Seite „Kontakt RU“, /kontakt-ru/ und /en/contact-ru/).
+ *
+ * Angaben vom Auftraggeber geliefert (02.12.2026), auf der Seite auf
+ * Russisch. Firmenname wie geliefert in lateinischer Schrift.
+ */
+export const bueroMoskau = {
+  name: 'OOO Elcon TECH',
+  strasse: 'проспект Вернадского, д. 103',
+  zusatz: 'подъезд 4, кв. 1/85',
+  ort: '119526 Москва',
+  telefon: '+7 499 739 96 63',
+  telefonHref: '+74997399663',
+  email: 'elconmos@gmail.com',
+  personen: [
+    { name: 'Ольга Цыпленкова', funktion: 'Генеральный директор', mobil: '+7 916 020 77 36', mobilHref: '+79160207736' },
+    { name: 'Хилмия Мецинович', funktion: 'Руководитель проектов / инженер', mobil: '+7 916 900 27 65', mobilHref: '+79169002765' },
+  ],
+} as const;
+
+/**
  * Ort in einer Zeile, wie er auf der Website erscheint.
  *
  * Der Ortsteil stand bisher als eigene Zeile darueber; zusammengezogen

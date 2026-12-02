@@ -43,6 +43,7 @@ const SEITEN: ReadonlyArray<Record<Lang, string>> = [
   { de: '/projekte/', en: '/en/projects/' },
   { de: '/unternehmen/', en: '/en/company/' },
   { de: '/kontakt/', en: '/en/contact/' },
+  { de: '/kontakt-ru/', en: '/en/contact-ru/' },
   { de: '/impressum/', en: '/en/imprint/' },
   { de: '/datenschutz/', en: '/en/privacy/' },
 ];
@@ -230,7 +231,8 @@ export const UI: Record<Lang, UiTexte> = {
         ],
       },
       { href: '/unternehmen/', label: 'Unternehmen' },
-      { href: '/kontakt/', label: 'Kontakt' },
+      { href: '/kontakt/', label: 'Kontakt DE' },
+      { href: '/kontakt-ru/', label: 'Kontakt RU' },
     ],
     footerNavTitel: 'Navigation',
     footer: {
@@ -351,7 +353,8 @@ export const UI: Record<Lang, UiTexte> = {
         ],
       },
       { href: '/en/company/', label: 'Company' },
-      { href: '/en/contact/', label: 'Contact' },
+      { href: '/en/contact/', label: 'Contact DE' },
+      { href: '/en/contact-ru/', label: 'Contact RU' },
     ],
     footerNavTitel: 'Navigation',
     footer: {

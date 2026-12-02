@@ -1,0 +1,145 @@
+---
+import { bueroMoskau as b } from '../config';
+
+/* Kontakt Russland: Büro in Moskau, Inhalt auf Russisch.
+ *
+ * Steht unter /kontakt-ru/ (deutscher Seitenrahmen) und /en/contact-ru/
+ * (englischer Seitenrahmen); der Inhalt ist in beiden Fällen derselbe
+ * russische Text, deshalb lang="ru" auf dem Abschnitt. Angaben zum Büro und
+ * zu den Ansprechpartnern stehen in src/config.ts (bueroMoskau).
+ *
+ * Das Formular ist die russische Übersetzung des deutschen Anfrageformulars
+ * und geht wie dieses an info@elcon-led.com; das Feld "lang" kennzeichnet die
+ * Anfrage im Posteingang als russisch. */
+
+const initialen = (name: string) =>
+  name.split(' ').map((t) => t.charAt(0)).join('').slice(0, 2).toUpperCase();
+---
+
+<section id="kontakt-ru" class="contact" lang="ru">
+  <div class="wrap kontakt-raster">
+    <div class="contact-info">
+      <p class="eyebrow">Контакты · Россия</p>
+      <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;margin:0 0 1rem;">Запросить проект</h1>
+      <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">Расскажите нам о своём проекте — мы свяжемся с вами и назначим постоянное контактное лицо.</p>
+      <h3>{b.name}</h3>
+      <ul class="contact-list">
+        <li>{b.strasse}</li>
+        <li>{b.zusatz}</li>
+        <li>{b.ort}</li>
+        <li>Телефон: <a href={`tel:${b.telefonHref}`}>{b.telefon}</a></li>
+        <li><a href={`mailto:${b.email}`}>{b.email}</a></li>
+      </ul>
+      <div class="kontaktpersonen">
+        {b.personen.map((p) => (
+          <article class="kontaktperson">
+            <span class="kontaktperson-initialen" aria-hidden="true">{initialen(p.name)}</span>
+            <div class="kontaktperson-text">
+              <p class="kontaktperson-name">{p.name}</p>
+              <p class="kontaktperson-funktion">{p.funktion}</p>
+              <ul class="kontaktperson-wege">
+                <li>Моб.: <a href={`tel:${p.mobilHref}`}>{p.mobil}</a></li>
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+    <form class="request" id="requestForm">
+      <input type="hidden" name="lang" value="ru">
+      <div class="form-row">
+        <div class="field">
+          <label for="fname">Имя <span class="pflicht" aria-hidden="true">*</span></label>
+          <input id="fname" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="fcompany">Компания</label>
+          <input id="fcompany" name="company" type="text" autocomplete="organization">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="fmail">Электронная почта <span class="pflicht" aria-hidden="true">*</span></label>
+          <input id="fmail" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="fphone">Телефон</label>
+          <input id="fphone" name="phone" type="tel" autocomplete="tel">
+        </div>
+      </div>
+      <div class="field">
+        <label for="flocation">Местоположение объекта</label>
+        <input id="flocation" name="location" type="text" placeholder="Город или регион">
+      </div>
+      <div class="field field-beschreibung">
+        <label for="fmsg">Описание проекта <span class="pflicht" aria-hidden="true">*</span></label>
+        <textarea
+          id="fmsg"
+          name="message"
+          required
+          lang="ru"
+          spellcheck="true"
+          placeholder={"Цель проекта\nТип проекта\nРазделы работ"}
+        ></textarea>
+      </div>
+      <div class="field">
+        <label for="ffiles">Приложить документы</label>
+        <div class="upload" id="uploadFeld">
+          <input
+            id="ffiles"
+            name="files"
+            type="file"
+            aria-describedby="uploadHinweis"
+            multiple
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.heic,.heif,.zip,.dwg,.dxf,.ifc"
+          >
+          <p class="upload-text">
+            <strong>Выберите файлы</strong> или перетащите их сюда
+          </p>
+        </div>
+        <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF или IFC · не более 15 МБ в сумме</p>
+        <ul class="upload-liste" id="uploadListe" hidden></ul>
+      </div>
+
+      <button type="submit" class="cta-btn primary" style="justify-content:center;">Отправить запрос</button>
+      <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <div class="kontakt-hilfe">
+      <div class="kontakt-hilfe-kopf">
+        <h2>Что поможет нам при обработке вашего запроса</h2>
+        <p>Чем точнее мы знаем ваш проект, тем обоснованнее будет наш ответ. Полезны сведения о следующем:</p>
+        <ul>
+          <li><strong>тип проекта</strong> — новое строительство, реконструкция без остановки эксплуатации или санация существующего здания</li>
+          <li><strong>разделы работ</strong>, которые вы хотите поручить, и следует ли нам взять их на себя комплексно</li>
+          <li><strong>местоположение</strong> и планируемые сроки</li>
+          <li><strong>стадия проекта</strong> — первая идея, идущее проектирование или готовая тендерная документация</li>
+          <li><strong>имеющиеся документы</strong>, например ведомость объёмов работ, чертежи или результаты обследования</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { anfrageformular } from '../scripts/anfrageformular';
+
+  anfrageformular({
+    vorbelegung: { art: 'Объект', gewerke: 'Разделы работ', phase: 'Стадия проекта' },
+    entfernen: (n) => 'Удалить ' + n,
+    zuGross: (g) => `Общий размер файлов — ${g}, допустимо не более 15 МБ. Пожалуйста, удалите один из файлов или отправьте его отдельно по электронной почте.`,
+    sendet: 'Запрос отправляется …',
+    danke: 'Спасибо — ваш запрос получен. Мы свяжемся с вами.',
+    mailProgramm: 'Откроется ваша почтовая программа с подготовленным запросом на info@elcon-led.com. Пожалуйста, отправьте его оттуда.',
+    mailProgrammMitDateien: (n) => `Откроется ваша почтовая программа с подготовленным запросом на info@elcon-led.com. Пожалуйста, приложите к письму документы (${n}) и отправьте его.`,
+    fehlerEingabe: 'Пожалуйста, проверьте имя, адрес электронной почты и описание проекта.',
+    fehlerGroesse: 'Общий размер вложений превышает 15 МБ. Пожалуйста, удалите один из файлов.',
+    fehlerTyp: 'Один из форматов файлов не поддерживается. Допустимы PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF и IFC.',
+    fehlerVersand: 'Отправить запрос не удалось. Пожалуйста, напишите нам напрямую на info@elcon-led.com и приложите документы к письму.',
+    felder: { name: 'Имя', firma: 'Компания', email: 'Эл. почта', telefon: 'Телефон', standort: 'Местоположение' },
+    betreff: 'Запрос по проекту через сайт',
+    anhangHinweis: (n) => `Документы (пожалуйста, приложите): ${n}`,
+  });
+</script>
