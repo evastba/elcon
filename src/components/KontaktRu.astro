@@ -8,9 +8,10 @@ import { bueroMoskau as b } from '../config';
  * russische Text, deshalb lang="ru" auf dem Abschnitt. Angaben zum Büro und
  * zu den Ansprechpartnern stehen in src/config.ts (bueroMoskau).
  *
- * Das Formular ist die russische Übersetzung des deutschen Anfrageformulars
- * und geht wie dieses an info@elcon-led.com; das Feld "lang" kennzeichnet die
- * Anfrage im Posteingang als russisch. */
+ * Das Formular ist die russische Übersetzung des deutschen Anfrageformulars,
+ * geht aber an das Büro in Moskau (elconmos@gmail.com): Das Feld "ziel"
+ * steuert den Empfänger im Endpunkt, `empfaenger` den Weg über das
+ * E-Mail-Programm. */
 
 const initialen = (name: string) =>
   name.split(' ').map((t) => t.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -47,6 +48,7 @@ const initialen = (name: string) =>
     </div>
     <form class="request" id="requestForm">
       <input type="hidden" name="lang" value="ru">
+      <input type="hidden" name="ziel" value="moskau">
       <div class="form-row">
         <div class="field">
           <label for="fname">Имя <span class="pflicht" aria-hidden="true">*</span></label>
@@ -132,14 +134,15 @@ const initialen = (name: string) =>
     zuGross: (g) => `Общий размер файлов — ${g}, допустимо не более 15 МБ. Пожалуйста, удалите один из файлов или отправьте его отдельно по электронной почте.`,
     sendet: 'Запрос отправляется …',
     danke: 'Спасибо — ваш запрос получен. Мы свяжемся с вами.',
-    mailProgramm: 'Откроется ваша почтовая программа с подготовленным запросом на info@elcon-led.com. Пожалуйста, отправьте его оттуда.',
-    mailProgrammMitDateien: (n) => `Откроется ваша почтовая программа с подготовленным запросом на info@elcon-led.com. Пожалуйста, приложите к письму документы (${n}) и отправьте его.`,
+    mailProgramm: 'Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, отправьте его оттуда.',
+    mailProgrammMitDateien: (n) => `Откроется ваша почтовая программа с подготовленным запросом на elconmos@gmail.com. Пожалуйста, приложите к письму документы (${n}) и отправьте его.`,
     fehlerEingabe: 'Пожалуйста, проверьте имя, адрес электронной почты и описание проекта.',
     fehlerGroesse: 'Общий размер вложений превышает 15 МБ. Пожалуйста, удалите один из файлов.',
     fehlerTyp: 'Один из форматов файлов не поддерживается. Допустимы PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF и IFC.',
-    fehlerVersand: 'Отправить запрос не удалось. Пожалуйста, напишите нам напрямую на info@elcon-led.com и приложите документы к письму.',
+    fehlerVersand: 'Отправить запрос не удалось. Пожалуйста, напишите нам напрямую на elconmos@gmail.com и приложите документы к письму.',
     felder: { name: 'Имя', firma: 'Компания', email: 'Эл. почта', telefon: 'Телефон', standort: 'Местоположение' },
     betreff: 'Запрос по проекту через сайт',
     anhangHinweis: (n) => `Документы (пожалуйста, приложите): ${n}`,
+    empfaenger: 'elconmos@gmail.com',
   });
 </script>

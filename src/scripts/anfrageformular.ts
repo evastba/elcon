@@ -41,6 +41,9 @@ export interface FormularTexte {
   felder: { name: string; firma: string; email: string; telefon: string; standort: string };
   betreff: string;
   anhangHinweis: (namen: string) => string;
+  /** Empfänger, wenn das E-Mail-Programm übernimmt; Standard info@elcon-led.com.
+   *  Muss zum Feld "ziel" des Formulars passen (siehe functions/api/anfrage.js). */
+  empfaenger?: string;
 }
 
 const ENDPUNKT: string = import.meta.env.PUBLIC_ANFRAGE_URL || '/api/anfrage';
@@ -175,7 +178,7 @@ export function anfrageformular(t: FormularTexte) {
     const text = zeilen.join('\n') + '\n\n' + wert('message') + (namen ? '\n\n' + t.anhangHinweis(namen) : '');
     melde(namen ? t.mailProgrammMitDateien(namen) : t.mailProgramm, 'hinweis');
     window.location.href =
-      'mailto:info@elcon-led.com?subject=' + encodeURIComponent(t.betreff) + '&body=' + encodeURIComponent(text);
+      'mailto:' + (t.empfaenger ?? 'info@elcon-led.com') + '?subject=' + encodeURIComponent(t.betreff) + '&body=' + encodeURIComponent(text);
   }
 
   form.addEventListener('submit', async (e) => {

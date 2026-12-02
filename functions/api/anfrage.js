@@ -116,6 +116,13 @@ async function verarbeiten({ request, env }) {
      Fassung die Anfrage kam, damit in der richtigen Sprache geantwortet wird. */
   const sprache = { en: 'Englisch', ru: 'Russisch' }[daten.get('lang')] || 'Deutsch';
 
+  /* Anfragen von der Seite „Kontakt RU“ gehen an das Büro in Moskau. Das
+     Formular nennt nur ein Kürzel, keine Adresse — sonst ließe sich der
+     Endpunkt als Versandrelais für beliebige Empfänger missbrauchen. */
+  const empfaenger = daten.get('ziel') === 'moskau'
+    ? env.ANFRAGE_AN_MOSKAU || 'elconmos@gmail.com'
+    : env.ANFRAGE_AN || 'info@elcon-led.com';
+
   const felder = [
     ['Name', name],
     ['Unternehmen', text(daten.get('company'))],
@@ -153,7 +160,7 @@ async function verarbeiten({ request, env }) {
       },
       body: JSON.stringify({
         from: env.ANFRAGE_VON || 'website@elcon-led.com',
-        to: [env.ANFRAGE_AN || 'info@elcon-led.com'],
+        to: [empfaenger],
         reply_to: email,
         subject: `Projektanfrage über die Website — ${name.replace(/[\r\n]+/g, ' ')}`,
         html,
