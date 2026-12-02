@@ -254,6 +254,8 @@ export const PROJEKTREFERENZEN: Projektreferenz[] = [
     landEn: 'Russia',
     ort: null,
     zeitraum: '2026',
+    /* Auf Weisung des Auftraggebers „bis 2026“ in der Kachel. */
+    zeitraumAnzeige: { de: 'bis 2026', en: 'until 2026' },
     referenzTyp: 'aktuell',
     region: 'gus',
     rolle: 'unklar',
@@ -282,7 +284,7 @@ export const PROJEKTREFERENZEN: Projektreferenz[] = [
     land: 'Ostsee',
     landEn: 'Baltic Sea',
     ort: null,
-    zeitraum: '2018–2026',
+    zeitraum: 'ab 2018',
     /* Laufende Wartung durch ELCON (Vorgabe des Kunden): deshalb aktuell,
        nicht historisch – der Bau ab 2018 steht auf der Detailseite im
        Präteritum. */
