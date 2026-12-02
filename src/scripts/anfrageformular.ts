@@ -16,10 +16,10 @@
  *    zugelassene (415) Dateien. Serverfehler (5xx, auch 502 „Versand
  *    abgelehnt“) führen wie 2. zum E-Mail-Programm.
  *
- * TODO(Kunde): Endpunkt einrichten — Resend-Konto und API-Schlüssel,
- * DNS-Einträge (SPF/DKIM) für die Absenderdomain bei Worldsoft, Variablen
- * RESEND_API_KEY / ANFRAGE_AN / ANFRAGE_VON im Cloudflare-Projekt "elcon",
- * PUBLIC_ANFRAGE_URL beim Build. Siehe CHANGES_TODO.md.
+ * TODO(Kunde): Versand einrichten — Brevo-Konto und API-Schlüssel,
+ * Absender bzw. Domain bei Brevo bestätigen, Variablen BREVO_API_KEY /
+ * ANFRAGE_VON / ANFRAGE_AN(_MOSKAU) im Cloudflare-Projekt "elcon". Kontakt RU
+ * ruft den Endpunkt direkt auf (Option `endpunkt`), Kontakt DE vorerst nicht.
  */
 import { trackEvent } from './track';
 
@@ -44,6 +44,9 @@ export interface FormularTexte {
   /** Empfänger, wenn das E-Mail-Programm übernimmt; Standard info@elcon-led.com.
    *  Muss zum Feld "ziel" des Formulars passen (siehe functions/api/anfrage.js). */
   empfaenger?: string;
+  /** Adresse des Versand-Endpunkts für dieses Formular; Standard ist der
+   *  gemeinsame Endpunkt (PUBLIC_ANFRAGE_URL bzw. /api/anfrage). */
+  endpunkt?: string;
 }
 
 const ENDPUNKT: string = import.meta.env.PUBLIC_ANFRAGE_URL || '/api/anfrage';
@@ -201,7 +204,7 @@ export function anfrageformular(t: FormularTexte) {
     try {
       let antwort: Response;
       try {
-        antwort = await fetch(ENDPUNKT, { method: 'POST', body: daten });
+        antwort = await fetch(t.endpunkt ?? ENDPUNKT, { method: 'POST', body: daten });
       } catch {
         perMailProgramm();
         return;

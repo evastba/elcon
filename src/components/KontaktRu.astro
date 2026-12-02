@@ -146,6 +146,11 @@ const initialen = (name: string) =>
     betreff: 'Запрос по проекту через сайт',
     anhangHinweis: (n) => `Документы (пожалуйста, приложите): ${n}`,
     empfaenger: 'elconmos@gmail.com',
+    /* Direktversand über den Endpunkt bei Cloudflare (Brevo). Kontakt DE
+       nutzt vorerst weiter das E-Mail-Programm. Antwortet der Endpunkt nicht
+       oder ist Brevo noch nicht eingerichtet (503), greift ebenfalls das
+       E-Mail-Programm — es geht keine Anfrage verloren. */
+    endpunkt: 'https://elcon.pages.dev/api/anfrage',
   });
 </script>
 

@@ -5,13 +5,14 @@
  * Unterlagen beiliegen, sendet das Formular sie deshalb hierher; der Endpunkt
  * stellt daraus eine E-Mail mit Anhängen zusammen.
  *
- * Voraussetzung ist ein Versanddienst. Eingerichtet wird er über zwei
+ * Versanddienst ist Brevo (brevo.com, Paris). Eingerichtet wird er über
  * Umgebungsvariablen im Cloudflare-Dashboard (Pages-Projekt → Settings →
- * Environment variables):
+ * Variables and Secrets):
  *
- *   RESEND_API_KEY   Schlüssel von resend.com
- *   ANFRAGE_AN       Empfangsadresse, z. B. info@elcon-led.com
- *   ANFRAGE_VON      Absenderadresse einer bei Resend verifizierten Domain
+ *   BREVO_API_KEY      Schlüssel von brevo.com (als Secret)
+ *   ANFRAGE_VON        Absenderadresse, bei Brevo als Absender bestätigt
+ *   ANFRAGE_AN         Empfang für Kontakt DE, z. B. info@elcon-led.com
+ *   ANFRAGE_AN_MOSKAU  Empfang für Kontakt RU, ohne Angabe elconmos@gmail.com
  *
  * Fehlt der Schlüssel, antwortet der Endpunkt mit 503. Das Formular fängt das
  * ab und weist den Besucher auf den Weg per E-Mail hin — es entsteht also kein
@@ -77,9 +78,9 @@ export async function onRequestPost(kontext) {
 }
 
 async function verarbeiten({ request, env }) {
-  if (!env.RESEND_API_KEY) {
+  if (!env.BREVO_API_KEY) {
     return Response.json(
-      { fehler: 'Versanddienst nicht eingerichtet: RESEND_API_KEY fehlt.' },
+      { fehler: 'Versanddienst nicht eingerichtet: BREVO_API_KEY fehlt.' },
       { status: 503 },
     );
   }
@@ -142,7 +143,7 @@ async function verarbeiten({ request, env }) {
 
   const anhaenge = await Promise.all(
     dateien.map(async (f) => ({
-      filename: f.name,
+      name: f.name,
       content: base64(await f.arrayBuffer()),
     })),
   );
@@ -152,28 +153,29 @@ async function verarbeiten({ request, env }) {
      CORS-Kopfzeilen. Fehler landen im Log der Function (Real-time Logs). */
   let antwort;
   try {
-    antwort = await fetch('https://api.resend.com/emails', {
+    antwort = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'api-key': env.BREVO_API_KEY,
         'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
       body: JSON.stringify({
-        from: env.ANFRAGE_VON || 'website@elcon-led.com',
-        to: [empfaenger],
-        reply_to: email,
+        sender: { name: 'ELCON Website', email: env.ANFRAGE_VON || 'website@elcon-led.com' },
+        to: [{ email: empfaenger }],
+        replyTo: { email, name },
         subject: `Projektanfrage über die Website — ${name.replace(/[\r\n]+/g, ' ')}`,
-        html,
-        attachments: anhaenge,
+        htmlContent: html,
+        ...(anhaenge.length ? { attachment: anhaenge } : {}),
       }),
     });
   } catch (fehler) {
-    console.error('Resend nicht erreichbar:', fehler);
+    console.error('Brevo nicht erreichbar:', fehler);
     return Response.json({ fehler: 'Der Versanddienst ist nicht erreichbar.' }, { status: 502 });
   }
 
   if (!antwort.ok) {
-    console.error('Resend lehnt ab:', antwort.status, await antwort.text().catch(() => ''));
+    console.error('Brevo lehnt ab:', antwort.status, await antwort.text().catch(() => ''));
     return Response.json({ fehler: 'Der Versanddienst hat die Nachricht abgelehnt.' }, { status: 502 });
   }
 
