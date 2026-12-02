@@ -1,5 +1,6 @@
 ---
 import { bueroMoskau as b } from '../config';
+import logoElconTech from '../assets/logos/elcon-tech.svg';
 
 /* Kontakt Russland: Büro in Moskau, Inhalt auf Russisch.
  *
@@ -23,6 +24,7 @@ const initialen = (name: string) =>
       <p class="eyebrow">Контакты · Россия</p>
       <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;margin:0 0 1rem;">Запросить проект</h1>
       <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">Расскажите нам о своём проекте — мы свяжемся с вами и назначим постоянное контактное лицо.</p>
+      <img class="kontakt-ru-logo" src={logoElconTech.src} width="1600" height="422" alt="ELCON TECH" />
       <h3>{b.name}</h3>
       <ul class="contact-list">
         <li>{b.strasse}</li>
@@ -146,3 +148,7 @@ const initialen = (name: string) =>
     empfaenger: 'elconmos@gmail.com',
   });
 </script>
+
+<style>
+  .kontakt-ru-logo{display:block;width:220px;max-width:100%;height:auto;margin:1.6rem 0 .4rem;}
+</style>
