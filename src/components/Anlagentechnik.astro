@@ -1,6 +1,6 @@
 ---
 import { ANLAGENGRUPPEN } from '../data/anlagentechnik';
-import { getLang } from '../i18n/ui';
+import { getLang, waehle } from '../i18n/ui';
 
 /* Technische Details als Accordion.
  *
@@ -15,9 +15,11 @@ import { getLang } from '../i18n/ui';
  * das können, ohne die erste wieder zu verlieren.
  */
 const lang = getLang(Astro.url);
-const t = lang === 'de'
-  ? { titel: 'Abgedeckte Anlagentechnik im Detail', intro: 'Von der Mittelspannungsschaltanlage bis zur Gebäudeautomation — die technische Bandbreite, die wir planen, bauen und betreuen. Bereich anklicken zum Aufklappen.' }
-  : { titel: 'Systems we cover in detail', intro: 'From medium-voltage switchgear to building automation — the technical range we design, build and maintain. Select a group to expand it.' };
+const t = waehle(
+  lang,
+  { titel: 'Abgedeckte Anlagentechnik im Detail', intro: 'Von der Mittelspannungsschaltanlage bis zur Gebäudeautomation – die technische Bandbreite, die wir planen, bauen und betreuen. Bereich anklicken zum Aufklappen.' },
+  { titel: 'Systems we cover in detail', intro: 'From medium-voltage switchgear to building automation — the technical range we design, build and maintain. Select a group to expand it.' },
+);
 ---
 
 <div class="anlagentechnik" id="anlagentechnik">
@@ -30,13 +32,13 @@ const t = lang === 'de'
     {ANLAGENGRUPPEN.map((g, i) => (
       <details class="akkordeon-gruppe" id={g.id} open={i === 0}>
         <summary>
-          <span class="akkordeon-titel">{lang === 'de' ? g.titel : g.titelEn}</span>
+          <span class="akkordeon-titel">{waehle(lang, g.titel, g.titelEn)}</span>
           <span class="akkordeon-zeichen" aria-hidden="true"></span>
         </summary>
         <div class="akkordeon-inhalt">
-          <p class="akkordeon-einleitung">{lang === 'de' ? g.einleitung : g.einleitungEn}</p>
+          <p class="akkordeon-einleitung">{waehle(lang, g.einleitung, g.einleitungEn)}</p>
           <ul>
-            {(lang === 'de' ? g.punkte : g.punkteEn).map((p) => <li>{p}</li>)}
+            {waehle(lang, g.punkte, g.punkteEn).map((p) => <li>{p}</li>)}
           </ul>
         </div>
       </details>

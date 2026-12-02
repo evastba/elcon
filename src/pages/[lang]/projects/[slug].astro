@@ -5,11 +5,11 @@ import { PROJEKTDETAILS, type Projektdetail } from '../../../data/projekte';
 import { PROJEKTREFERENZEN } from '../../../data/referenzen';
 import { LANGS, useUi, pfad, getLang } from '../../../i18n/ui';
 
-/* Jede Projektseite entsteht einmal je übersetzter Fassung. Der Slug ist in
-   allen Sprachen derselbe, damit ein Sprachwechsel auf der Detailseite nicht
-   auf die Übersicht zurückfällt. */
+/* Englische Projektseiten. Der Slug ist in beiden Sprachen derselbe,
+   damit ein Sprachwechsel auf der Detailseite nicht auf die Übersicht
+   zurückfällt. */
 export function getStaticPaths() {
-  return LANGS.filter((l) => l !== 'de').flatMap((lang) =>
+  return LANGS.filter((l) => l === 'en').flatMap((lang) =>
     PROJEKTDETAILS.map((projekt) => ({
       params: { lang, slug: projekt.slug },
       props: { projekt },
@@ -92,6 +92,7 @@ const seitentitel = kachel ?? kuerzen(titel, 52);
 const t = useUi(Astro.url);
 const referenz = PROJEKTREFERENZEN.find((r) => r.slug === projekt.slug);
 const istHistorisch = referenz?.referenzTyp === 'historisch';
+const fussnote = referenz?.fussnote?.en ?? null;
 const lang = getLang(Astro.url);
 
 ---
@@ -105,7 +106,7 @@ const lang = getLang(Astro.url);
         <div class="projekt-text">
           <header class="projekt-kopf">
             {auftraggeber && <p class="eyebrow">{auftraggeber}</p>}
-            <h1>{titel}</h1>
+            <h1>{titel}{fussnote && <sup class="projekt-stern">*</sup>}</h1>
             {vorspann && (
               <p class="projekt-vorspann">
                 {vorspann.split('\n').map((zeile, i) => i === 0 ? zeile : <><br />{zeile}</>)}
@@ -116,6 +117,7 @@ const lang = getLang(Astro.url);
           {istHistorisch && (
             <p class="projekt-historisch">{t.historisch.hinweis}</p>
           )}
+          {fussnote && <p class="projekt-fussnote"><small>* {fussnote}</small></p>}
 
           {weitereAbsaetze.map((a) => (
             <p>{a.split('\n').map((zeile, i) => i === 0 ? zeile : <><br />{zeile}</>)}</p>
@@ -141,21 +143,17 @@ const lang = getLang(Astro.url);
       </div>
 
       {fotos.length > 0 && (
-        <section class="projekt-galerie" aria-label="Project photos">
-          <h2>Photos from the project</h2>
+        <section class:list={["projekt-galerie", fotos.length === 1 && "projekt-galerie--einzeln"]} aria-label="Project photos">
+          <h2>{fotos.length === 1 ? 'Photo from the project' : 'Photos from the project'}</h2>
           <div class="projekt-galerie-grid">
             {fotos.map((foto, i) => (
               <figure>
-                <Image src={foto} alt={`${titel} — photo ${i + 1} of ${fotos.length}`} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 360px" loading="lazy" />
+                <Image src={foto} alt={`${titel} — photo ${i + 1} of ${fotos.length}`} widths={[400, 800]} sizes={fotos.length === 1 ? "(max-width: 760px) 100vw, 720px" : "(max-width: 700px) 100vw, 360px"} loading="lazy" />
               </figure>
             ))}
           </div>
         </section>
       )}
-
-      <p class="projekt-quelle">
-        Information taken from <a href={projekt.quelle} target="_blank" rel="noopener noreferrer">elcon-led.com</a>.
-      </p>
 
       <div class="hero-ctas" style="margin-top:2rem;">
         <a class="cta-btn primary" href={pfad('/kontakt/', lang)}>Enquire about a similar project</a>

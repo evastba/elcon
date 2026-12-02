@@ -24,7 +24,7 @@ import { STARTSEITE } from '../../i18n/startseite';
  * 7 Leistungsfinder · 8 Unternehmen und Ansprechpartner.
  */
 export function getStaticPaths() {
-  return LANGS.filter((l) => l !== 'de').map((lang) => ({ params: { lang } }));
+  return LANGS.filter((l) => l === 'en').map((lang) => ({ params: { lang } }));
 }
 
 const lang = getLang(Astro.url);

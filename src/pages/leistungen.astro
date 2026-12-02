@@ -6,7 +6,7 @@ import { asset } from '../lib/assets';
 import Anlagentechnik from '../components/Anlagentechnik.astro';
 ---
 
-<BaseLayout title="Leistungen" description="Elektrotechnik, HKLS, MSR- und Gebäudeautomation, Netzwerktechnik, Brandschutz sowie Projektmanagement — alle Gewerke der technischen Gebäudeausrüstung aus einer Hand.">
+<BaseLayout title="Leistungen" description="Elektrotechnik, HKLS, MSR- und Gebäudeautomation, Netzwerktechnik, Brandschutz sowie Projektmanagement – alle Gewerke der technischen Gebäudeausrüstung aus einer Hand.">
 
   <section id="leistungen" style="background:var(--surface-alt)">
     <div class="wrap">
@@ -19,7 +19,7 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
       <div class="offer-band">
         <p class="eyebrow" style="margin-bottom:.6rem;">Angebot</p>
         <h3 style="margin:0 0 .8rem;font-size:1.15rem;font-weight:800;">Leistungs- und Serviceangebot</h3>
-        <p class="offer-lead">Unsere Kompetenz in allen Gewerken des technischen Anlagenbaus runden wir durch einen maßgeschneiderten Service in jeder Lebensphase Ihrer Immobilie ab — schlüsselfertige Gebäudeausrüstung aus einer Hand, von der ersten Planung bis zur laufenden Instandhaltung.</p>
+        <p class="offer-lead">Unsere Kompetenz in allen Gewerken des technischen Anlagenbaus runden wir durch einen maßgeschneiderten Service in jeder Lebensphase Ihrer Immobilie ab – schlüsselfertige Gebäudeausrüstung aus einer Hand, von der ersten Planung bis zur laufenden Instandhaltung.</p>
         <div class="offer-domains">
           <span class="offer-domain-tag">Gebäudetechnik (Heizung, Klima, Lüftung, Sanitär)</span>
           <span class="offer-domain-tag">Elektrotechnik</span>
@@ -31,7 +31,7 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
             <div class="phase-item-body">
               <div class="phase-num">01</div>
               <h3>Projektierung</h3>
-              <p>Planung aller Innen- und Außenelektroanlagen bis 10 kV, haustechnischer Systeme und der Sicherheitssysteme (Brandschutz, Alarmanlagen) — inklusive Abstimmung mit den zuständigen Aufsichtsbehörden.</p>
+              <p>Planung aller Innen- und Außenelektroanlagen bis 20 kV, haustechnischer Systeme und der Sicherheitssysteme (Brandschutz, Alarmanlagen) – inklusive Abstimmung mit den zuständigen Aufsichtsbehörden.</p>
             </div>
           </div>
           <div class="phase-item">
@@ -39,7 +39,7 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
             <div class="phase-item-body">
               <div class="phase-num">02</div>
               <h3>Montagearbeiten</h3>
-              <p>Montage der Innen- und Außenelektroanlagen bis 10 kV, haustechnischer Anlagen und der Sicherheitssysteme — schlüsselfertig aus einer Hand umgesetzt.</p>
+              <p>Montage der Innen- und Außenelektroanlagen bis 20 kV, haustechnischer Anlagen und der Sicherheitssysteme – schlüsselfertig aus einer Hand umgesetzt.</p>
             </div>
           </div>
           <div class="phase-item">
@@ -54,14 +54,18 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
       </div>
 
       <div class="capability-strip" id="leistungsfelder">
-        <div class="capability-item">
+        <!-- Neun Leistungsfelder in fester Reihenfolge (identisch mit der Fußzeile);
+             jede Kachel hat eine sprachunabhängige id als Sprungziel. Raster mit
+             4 Spalten: 9 Kacheln + Foto (2 Spalten) + Foto (1 Spalte) = 12 Zellen,
+             bei 2 Spalten ebenfalls ohne Lücke. -->
+        <div class="capability-item" id="elektrotechnik">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
           <div>
             <h3>Elektrotechnik</h3>
-            <p>Elektroinstallationen aller Art, Anlagen bis 10 kV, Energieerzeugung und -verteilung bis 36 kV.</p>
+            <p>Elektroinstallationen aller Art, Anlagen bis 20 kV.</p>
           </div>
         </div>
-        <div class="capability-item">
+        <div class="capability-item" id="hkls">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M12 3c2 2.5 4 5.2 4 8a4 4 0 0 1-8 0c0-2.8 2-5.5 4-8Z"/><path d="M12 13v8"/></svg></div>
           <div>
             <h3>Heizung, Klima, Lüftung, Sanitär</h3>
@@ -70,54 +74,59 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
         </div>
         <figure class="capability-photo">
           <Image src={asset("/assets/leistungen/msr-handheld.jpg")} alt="Modulare SPS-Steuerung mit Ein- und Ausgangsklemmen im Schaltschrank" />
-          
           <figcaption>MSR-Technik in der Praxis</figcaption>
         </figure>
-        <div class="capability-item">
+        <div class="capability-item" id="kommunikationstechnik">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></div>
           <div>
             <h3>Kommunikationstechnik</h3>
-            <p>Kommunikations- und Signalisationssysteme — sicher beherrscht über die gesamte Systemvielfalt hinweg.</p>
+            <p>Kommunikations- und Signalisationssysteme – sicher beherrscht über die gesamte Systemvielfalt hinweg.</p>
           </div>
         </div>
-        <div class="capability-item">
+        <div class="capability-item" id="beleuchtungstechnik">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3Z"/></svg></div>
           <div>
             <h3>Beleuchtungstechnik</h3>
             <p>Von der Allgemeinbeleuchtung in Wohn- und Geschäftsbauten bis zur Ausleuchtung industrieller Anlagen und Sonderlösungen.</p>
           </div>
         </div>
-        <div class="capability-item">
-          <div class="hex-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2 6.4 17M12 7.2 17.6 17M7.2 19h9.6"/></svg></div>
-          <div>
-            <h3>Netzwerktechnik &amp; IT</h3>
-            <p>Strukturierte Verkabelung, Lichtwellenleiter und aktive Netzwerkkomponenten nach aktuellem Stand der Technik.</p>
-          </div>
-        </div>
-        <div class="capability-item">
-          <div class="hex-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
-          <div>
-            <h3>MSR- &amp; Gebäudeautomation</h3>
-            <p>DDC- und SPS-Steuerungen, Gebäudeautomation und Industrie-Steuerungsanlagen, individuell konzipiert und mehrsprachig dokumentiert.</p>
-          </div>
-        </div>
-        <div class="capability-item">
+        <div class="capability-item" id="brandschutz">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3Z"/></svg></div>
           <div>
             <h3>Brandschutz &amp; Sicherheitstechnik</h3>
             <p>Brandmelde- und Sicherheitssysteme für Gewerbe-, Industrie- und öffentliche Bauten.</p>
           </div>
         </div>
-        <div class="capability-item">
+        <div class="capability-item" id="projektmanagement">
           <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4Z"/><path d="M9 9h6M9 13h6"/></svg></div>
           <div>
             <h3>Projektmanagement &amp; Consulting</h3>
-            <p>Technische Beratung, Berechnung und Prüfung, Projektsteuerung, Bauleitung und Revisionsdokumentation.</p>
+            <p>Technische Beratung, Berechnung und Prüfung, Projektsteuerung, Bauleitung und Revisionsdokumentation – inklusive Abstimmung mit den zuständigen Aufsichtsbehörden.</p>
           </div>
         </div>
-        <figure class="capability-photo">
+        <div class="capability-item" id="netzwerktechnik">
+          <div class="hex-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2 6.4 17M12 7.2 17.6 17M7.2 19h9.6"/></svg></div>
+          <div>
+            <h3>Netzwerktechnik &amp; IT</h3>
+            <p>Strukturierte Verkabelung, Lichtwellenleiter und aktive Netzwerkkomponenten nach aktuellem Stand der Technik.</p>
+          </div>
+        </div>
+        <div class="capability-item" id="msr">
+          <div class="hex-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+          <div>
+            <h3>MSR &amp; Gebäudeautomation</h3>
+            <p>DDC- und SPS-Steuerungen, Gebäudeautomation und Industrie-Steuerungsanlagen, individuell konzipiert und mehrsprachig dokumentiert.</p>
+          </div>
+        </div>
+        <div class="capability-item" id="wartung">
+          <div class="hex-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 12v6h6"/></svg></div>
+          <div>
+            <h3>Wartung</h3>
+            <p>Wartung, Instandhaltung und Reparatur von Elektroanlagen, haustechnischen Systemen und Brandschutzsystemen – wir begleiten Anlagen ein Leben lang.</p>
+          </div>
+        </div>
+        <figure class="capability-photo" style="grid-column:span 1;">
           <Image src={asset("/assets/leistungen/kabeltrasse.jpg")} alt="Kabeltrassen mit Leitungsführung unter der Decke eines Technikraums" />
-          
           <figcaption>Strukturierte Verkabelung &amp; Netzwerktechnik</figcaption>
         </figure>
       </div>
@@ -127,7 +136,7 @@ import Anlagentechnik from '../components/Anlagentechnik.astro';
         <div class="hex-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 12v6h6"/></svg></div>
         <div>
           <h3>Wir begleiten Anlagen ein Leben lang</h3>
-          <p>Nach Fertigstellung warten, entstören und optimieren wir jede Anlage kontinuierlich weiter — geprüft mit moderner Messtechnik und mehrsprachig dokumentiert, damit Betriebsdauer und Lebensdauer der Komponenten optimal ausgenutzt werden.</p>
+          <p>Nach Fertigstellung warten, entstören und optimieren wir jede Anlage kontinuierlich weiter – geprüft mit moderner Messtechnik und mehrsprachig dokumentiert, damit Betriebsdauer und Lebensdauer der Komponenten optimal ausgenutzt werden.</p>
         </div>
       </div>
 

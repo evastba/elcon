@@ -8,7 +8,7 @@
  * public/ ausgelieferte Bilder würden sie umgehen.
  */
 const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/**/*.{jpg,jpeg,png}',
+  '../assets/**/*.{jpg,jpeg,png,webp}',
   { eager: true },
 );
 

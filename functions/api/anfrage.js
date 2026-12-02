@@ -20,13 +20,46 @@
 
 const MAX_GESAMT = 15 * 1024 * 1024;
 
-const ERLAUBT = [
-  'application/pdf', 'application/zip', 'application/x-zip-compressed',
-  'image/jpeg', 'image/png', 'image/webp',
-  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'application/octet-stream', '',
+/* Geprüft wird die Dateiendung, nicht der MIME-Typ: Mobilgeräte und
+   CAD-Programme melden für DWG, DXF, IFC oder HEIC sehr unterschiedliche
+   oder gar keine Typen — eine Typliste hat zulässige Dateien abgewiesen. */
+const ERLAUBTE_ENDUNGEN = [
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'webp',
+  'zip', 'dwg', 'dxf', 'ifc',
 ];
+
+/* Seiten, die den Endpunkt aufrufen dürfen. Solange die Website auf GitHub
+   Pages liegt und nur diese Funktion auf Cloudflare läuft, kommt die Anfrage
+   von einer anderen Adresse — ohne diese Freigabe blockiert der Browser sie. */
+const HERKUNFT = [
+  'https://elcon-led.com',
+  'https://www.elcon-led.com',
+  'https://elcon.pages.dev',
+];
+
+function cors(request) {
+  const herkunft = request.headers.get('Origin') || '';
+  const erlaubt = HERKUNFT.includes(herkunft) || /^https:\/\/[a-z0-9-]+\.elcon\.pages\.dev$/.test(herkunft);
+  return erlaubt
+    ? { 'Access-Control-Allow-Origin': herkunft, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' }
+    : {};
+}
+
+export function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: cors(request) });
+}
+
+/* Base64 in Abschnitten. String.fromCharCode(...bytes) über die ganze Datei
+   sprengt ab etwa 100 kB den Aufrufstapel — eine 1,2-MB-PNG brach den
+   Versand damit ab. */
+function base64(puffer) {
+  const bytes = new Uint8Array(puffer);
+  let binaer = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binaer += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binaer);
+}
 
 const text = (s) => String(s ?? '').trim();
 
@@ -36,7 +69,14 @@ function escapeHtml(s) {
   })[z]);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(kontext) {
+  const antwort = await verarbeiten(kontext);
+  const kopf = new Headers(antwort.headers);
+  for (const [k, v] of Object.entries(cors(kontext.request))) kopf.set(k, v);
+  return new Response(antwort.body, { status: antwort.status, headers: kopf });
+}
+
+async function verarbeiten({ request, env }) {
   if (!env.RESEND_API_KEY) {
     return Response.json(
       { fehler: 'Versanddienst nicht eingerichtet: RESEND_API_KEY fehlt.' },
@@ -67,14 +107,14 @@ export async function onRequestPost({ request, env }) {
   if (gesamt > MAX_GESAMT) {
     return Response.json({ fehler: 'Die Anhänge überschreiten 15 MB.' }, { status: 413 });
   }
-  if (dateien.some((f) => !ERLAUBT.includes(f.type))) {
+  if (dateien.some((f) => !ERLAUBTE_ENDUNGEN.includes((f.name.split('.').pop() || '').toLowerCase()))) {
     return Response.json({ fehler: 'Ein Dateityp ist nicht zugelassen.' }, { status: 415 });
   }
 
-  /* Das Anfrageformular steht in zwei Sprachen, die Nachricht landet aber in
+  /* Das Anfrageformular steht in drei Sprachen, die Nachricht landet aber in
      demselben Postfach. Das versteckte Feld "lang" hält fest, aus welcher
      Fassung die Anfrage kam, damit in der richtigen Sprache geantwortet wird. */
-  const sprache = daten.get('lang') === 'en' ? 'Englisch' : 'Deutsch';
+  const sprache = { en: 'Englisch', ru: 'Russisch' }[daten.get('lang')] || 'Deutsch';
 
   const felder = [
     ['Name', name],
@@ -96,27 +136,37 @@ export async function onRequestPost({ request, env }) {
   const anhaenge = await Promise.all(
     dateien.map(async (f) => ({
       filename: f.name,
-      content: btoa(String.fromCharCode(...new Uint8Array(await f.arrayBuffer()))),
+      content: base64(await f.arrayBuffer()),
     })),
   );
 
-  const antwort = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: env.ANFRAGE_VON || 'website@elcon-led.com',
-      to: [env.ANFRAGE_AN || 'info@elcon-led.com'],
-      reply_to: email,
-      subject: `Projektanfrage über die Website — ${name}`,
-      html,
-      attachments: anhaenge,
-    }),
-  });
+  /* Ein Netzwerkfehler zum Versanddienst darf nicht als unbehandelte
+     Ausnahme enden: Cloudflare antwortete dann mit einer 500-Seite ohne
+     CORS-Kopfzeilen. Fehler landen im Log der Function (Real-time Logs). */
+  let antwort;
+  try {
+    antwort = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.ANFRAGE_VON || 'website@elcon-led.com',
+        to: [env.ANFRAGE_AN || 'info@elcon-led.com'],
+        reply_to: email,
+        subject: `Projektanfrage über die Website — ${name.replace(/[\r\n]+/g, ' ')}`,
+        html,
+        attachments: anhaenge,
+      }),
+    });
+  } catch (fehler) {
+    console.error('Resend nicht erreichbar:', fehler);
+    return Response.json({ fehler: 'Der Versanddienst ist nicht erreichbar.' }, { status: 502 });
+  }
 
   if (!antwort.ok) {
+    console.error('Resend lehnt ab:', antwort.status, await antwort.text().catch(() => ''));
     return Response.json({ fehler: 'Der Versanddienst hat die Nachricht abgelehnt.' }, { status: 502 });
   }
 

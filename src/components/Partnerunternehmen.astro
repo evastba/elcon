@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { asset } from '../lib/assets';
-import { getLang } from '../i18n/ui';
+import { getLang, waehle } from '../i18n/ui';
 import { STARTSEITE } from '../i18n/startseite';
 import { sichtbarePartner } from '../data/partner';
 
@@ -16,9 +16,9 @@ const t = STARTSEITE[lang].partner;
 
 const partner = sichtbarePartner.map((p) => ({
   ...p,
-  worte: (lang === 'de' ? p.stichworte : p.stichworteEn) ?? [],
-  ort: (lang === 'de' ? p.sitz : p.sitzEn ?? p.sitz) ?? null,
-  logoAlt: p.logo ? (lang === 'de' ? p.logo.alt : p.logo.altEn) : '',
+  worte: waehle(lang, p.stichworte, p.stichworteEn) ?? [],
+  ort: waehle(lang, p.sitz, p.sitzEn) ?? p.sitz ?? null,
+  logoAlt: p.logo ? waehle(lang, p.logo.alt, p.logo.altEn) : '',
 }));
 ---
 

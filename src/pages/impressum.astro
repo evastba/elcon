@@ -3,7 +3,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 import { company, fehlendePflichtangaben, geschaeftsfuehrungLabel, ortZeile } from '../config';
 
 /* Fehlende Pflichtangaben gehören nicht als Hinweiskasten auf die
-   veröffentlichte Seite — sie stehen in LIVEGANG_CHECKLISTE.md. Damit die
+   veröffentlichte Seite – sie stehen in LIVEGANG_CHECKLISTE.md. Damit die
    Lücke im Alltag trotzdem auffällt, meldet der Build sie im Protokoll. */
 if (fehlendePflichtangaben.length > 0) {
   console.warn(
@@ -18,7 +18,7 @@ const gf = company.managingDirectors;
 
 <LegalLayout
   title="Impressum"
-  description="Impressum der ELCON LED GmbH — Anbieterkennzeichnung nach § 5 DDG."
+  description="Impressum der ELCON LED GmbH – Anbieterkennzeichnung nach § 5 DDG."
 >
   <h2>Angaben gemäß § 5 DDG</h2>
   <p>

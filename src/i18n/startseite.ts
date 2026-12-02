@@ -62,7 +62,6 @@ export interface Startseite {
     titel: string;
     intro: string;
     alle: string;
-    kurzreferenz: string;
   };
   warum: { eyebrow: string; titel: string; intro: string; vorteile: Vorteil[] };
   ablauf: { eyebrow: string; titel: string; schritte: Schritt[]; cta: string };
@@ -80,15 +79,15 @@ export interface Startseite {
 export const STARTSEITE: Record<Lang, Startseite> = {
   de: {
     meta: {
-      titel: 'ELCON — Generalunternehmer für technische Gebäudeausrüstung',
+      titel: 'ELCON – Generalunternehmer für technische Gebäudeausrüstung',
       beschreibung:
-        'Elektrotechnik, Gebäudetechnik und Automation aus einer Verantwortung — für Industrie, Gewerbe und Bestandsprojekte. In Deutschland verankert, international projekterfahren, seit 1993.',
+        'Elektrotechnik, Gebäudetechnik und Automation aus einer Verantwortung – für Industrie, Gewerbe und Bestandsprojekte. In Deutschland verankert, international projekterfahren, seit 1993.',
     },
     hero: {
       eyebrow: 'Generalunternehmer für technische Gebäudeausrüstung',
       h1: ['Komplexe Projekte', 'aus einer Hand', 'mit 30+ Jahren Expertise'],
       lead:
-        'ELCON plant, baut und betreut die technische Ausrüstung von Industrie- und Gewerbebauten: Elektrotechnik, Heizung, Klima, Lüftung, Sanitär sowie Mess-, Steuer- und Regeltechnik. Ein Projektteam koordiniert die Gewerke — auch im laufenden Betrieb.',
+        'ELCON plant, baut und betreut die technische Ausrüstung von Industrie- und Gewerbebauten: Elektrotechnik, Heizung, Klima, Lüftung, Sanitär sowie Mess-, Steuer- und Regeltechnik. Ein Projektteam koordiniert die Gewerke – auch im laufenden Betrieb.',
       vertrauen: 'In Deutschland verankert mit internationaler Projekterfahrung.',
       ctaPrimaer: 'Projekt besprechen',
       ctaSekundaer: 'Projekte ansehen',
@@ -97,9 +96,9 @@ export const STARTSEITE: Record<Lang, Startseite> = {
     kennzahlen: {
       eyebrow: 'ELCON in Zahlen',
       werte: [
-        { wert: '1993', label: 'eigenständig als ELCON LED GmbH' },
+        { wert: '1993', label: 'eigenständig als ELCON GmbH' },
         { wert: '30+', zaehler: 30, suffix: '+', label: 'Jahre Projekterfahrung' },
-        { wert: '60+', zaehler: 60, suffix: '+', label: 'Projekte im Firmenarchiv' },
+        { wert: '60+', zaehler: 60, suffix: '+', label: 'realisierte Projekte' },
         { wert: '3', zaehler: 3, label: 'Kontinente mit Projekterfahrung' },
       ],
     },
@@ -113,7 +112,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
         {
           titel: 'Elektrotechnik und Energie',
           nutzen:
-            'Von der Mittelspannungsanlage bis zur Steckdose — Energieversorgung, Verteilung und Beleuchtung aus einer Planung.',
+            'Von der Mittelspannungsanlage bis zur Steckdose – Energieversorgung, Verteilung und Beleuchtung aus einer Planung.',
           begriffe: ['Mittel- und Niederspannung', 'Energieverteilung', 'Beleuchtung', 'Netzwerktechnik', 'Kommunikationssysteme'],
           href: '/leistungen/#leistungsfelder',
           icon: 'elektro',
@@ -129,7 +128,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
         {
           titel: 'Automation, Projektmanagement und Betrieb',
           nutzen:
-            'Steuerung, Inbetriebnahme und Betreuung — damit die Anlage nicht nur läuft, sondern dauerhaft wirtschaftlich läuft.',
+            'Steuerung, Inbetriebnahme und Betreuung – damit die Anlage nicht nur läuft, sondern dauerhaft wirtschaftlich läuft.',
           begriffe: ['MSR- und Gebäudeautomation', 'Technische Planung', 'Projektsteuerung', 'Inbetriebnahme', 'Wartung und Optimierung'],
           href: '/leistungen/#anlagentechnik',
           icon: 'automation',
@@ -142,7 +141,6 @@ export const STARTSEITE: Record<Lang, Startseite> = {
       intro:
         'Ausgewählte Projekte zeigen, wie ELCON technische Anforderungen in Industrie, Produktion und anspruchsvollen Bestandsumgebungen umsetzt.',
       alle: 'Alle Referenzprojekte ansehen',
-      kurzreferenz: 'Kurzreferenz',
     },
     warum: {
       eyebrow: 'Warum ELCON?',
@@ -157,7 +155,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
         },
         {
           titel: 'Kurze Entscheidungswege',
-          text: 'Persönliche Betreuung und pragmatische Entscheidungen — ohne die Abstimmungsketten großer Konzernstrukturen.',
+          text: 'Persönliche Betreuung und pragmatische Entscheidungen – ohne die Abstimmungsketten großer Konzernstrukturen.',
           icon: 'wege',
         },
         {
@@ -172,7 +170,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
         },
         {
           titel: 'Internationale Projekterfahrung',
-          text: 'Mehrsprachige Projektdokumentation und interkulturelle Erfahrung aus Vorhaben in Europa, Zentralasien und Ostafrika — heute von Deutschland aus, mit Planungen bis nach Südostasien.',
+          text: 'Mehrsprachige Projektdokumentation und interkulturelle Erfahrung aus Vorhaben in Europa, Zentralasien und Ostafrika – heute von Deutschland aus, mit Planungen bis nach Südostasien.',
           icon: 'international',
         },
       ],
@@ -200,7 +198,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
       eyebrow: 'ELCON heute',
       titel: 'Erfahrung ist wertvoll, wenn sie persönlich verfügbar bleibt',
       text:
-        'Die ELCON LED GmbH ist seit 1993 eigenständig tätig und hat ihren Sitz in Lehrte bei Hannover. Auftraggeber erhalten einen festen Kontakt, der technische und organisatorische Schnittstellen zusammenführt — statt für jedes Gewerk einen anderen.',
+        'ELCON ist seit 1993 eigenständig tätig und hat ihren Sitz in Lehrte bei Hannover. Auftraggeber erhalten einen festen Kontakt, der technische und organisatorische Schnittstellen zusammenführt – statt für jedes Gewerk einen anderen.',
       link: 'Mehr über ELCON erfahren',
     },
     partner: {
@@ -232,9 +230,9 @@ export const STARTSEITE: Record<Lang, Startseite> = {
     kennzahlen: {
       eyebrow: 'ELCON in figures',
       werte: [
-        { wert: '1993', label: 'independent as ELCON LED GmbH' },
+        { wert: '1993', label: 'independent as ELCON GmbH' },
         { wert: '30+', zaehler: 30, suffix: '+', label: 'years of project experience' },
-        { wert: '60+', zaehler: 60, suffix: '+', label: 'projects in the company archive' },
+        { wert: '60+', zaehler: 60, suffix: '+', label: 'projects delivered' },
         { wert: '3', zaehler: 3, label: 'continents with project experience' },
       ],
     },
@@ -277,7 +275,6 @@ export const STARTSEITE: Record<Lang, Startseite> = {
       intro:
         'Selected projects show how ELCON delivers technical requirements in industry, production and demanding existing-building environments.',
       alle: 'View all reference projects',
-      kurzreferenz: 'Short reference',
     },
     warum: {
       eyebrow: 'Why ELCON?',
@@ -335,7 +332,7 @@ export const STARTSEITE: Record<Lang, Startseite> = {
       eyebrow: 'ELCON today',
       titel: 'Experience is valuable when it stays personally available',
       text:
-        'ELCON LED GmbH has operated independently since 1993 and is based in Lehrte near Hannover. Clients get one dedicated contact who brings the technical and organisational interfaces together — rather than a different one for every trade.',
+        'ELCON has operated independently since 1993 and is based in Lehrte near Hannover. Clients get one dedicated contact who brings the technical and organisational interfaces together — rather than a different one for every trade.',
       link: 'More about ELCON',
     },
     partner: {

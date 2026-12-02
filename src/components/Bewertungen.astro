@@ -20,7 +20,7 @@ const stand = await ladeBewertungen();
 
 const zeigen = stand.bewertungen.length > 0;
 const schnittText = stand.schnitt !== null
-  ? stand.schnitt.toFixed(1).replace('.', lang === 'de' ? ',' : '.')
+  ? stand.schnitt.toFixed(1).replace('.', lang === 'en' ? '.' : ',')
   : null;
 ---
 

@@ -414,3 +414,4 @@ export const legalLastUpdated = '20. September 2026';
 
 /** Dasselbe Datum für die englische Fassung der Rechtstexte. */
 export const legalLastUpdatedEn = '20 September 2026';
+

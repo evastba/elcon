@@ -4,14 +4,14 @@ import { company, ortZeile } from '../config';
 import Ansprechpartner from '../components/Ansprechpartner.astro';
 ---
 
-<BaseLayout title="Kontakt" description="Projektanfrage an die ELCON LED GmbH — Bauernstr. 34, 31275 Lehrte. Telefon, E-Mail, WhatsApp und Anfrageformular.">
+<BaseLayout title="Kontakt" description="Projektanfrage an ELCON – Bauernstr. 34, 31275 Lehrte. Telefon, E-Mail, WhatsApp und Anfrageformular.">
 
   <section id="kontakt" class="contact">
     <div class="wrap kontakt-raster">
       <div class="contact-info">
         <p class="eyebrow">Kontakt</p>
         <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;margin:0 0 1rem;">Projekt anfragen</h1>
-        <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">Schildern Sie uns Ihr Vorhaben — wir melden uns mit einem festen Ansprechpartner zurück.</p>
+        <p style="color:var(--text-muted);line-height:1.6;max-width:42ch;">Schildern Sie uns Ihr Vorhaben – wir melden uns mit einem festen Ansprechpartner zurück.</p>
         <h3>{company.name}</h3>
         <ul class="contact-list">
           <li>{company.street}</li>
@@ -28,6 +28,7 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
         <Ansprechpartner />
       </div>
       <form class="request" id="requestForm">
+        <input type="hidden" name="lang" value="de">
         <div class="form-row">
           <div class="field">
             <label for="fname">Name <span class="pflicht" aria-hidden="true">*</span></label>
@@ -60,7 +61,7 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
             required
             lang="de"
             spellcheck="true"
-            placeholder={"Ziel des Vorhabens\nArt des Gebäudes / Projektes\nGewerke"}
+            placeholder={"Ziel des Vorhabens\nArt des Vorhabens\nGewerke"}
           ></textarea>
         </div>
         <div class="field">
@@ -70,13 +71,15 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
               id="ffiles"
               name="files"
               type="file"
+              aria-describedby="uploadHinweis"
               multiple
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip,.dwg,.dxf,.ifc"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.heic,.heif,.zip,.dwg,.dxf,.ifc"
             >
             <p class="upload-text">
               <strong>Dateien auswählen</strong> oder hierher ziehen
             </p>
           </div>
+          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF oder IFC · zusammen höchstens 15 MB</p>
           <ul class="upload-liste" id="uploadListe" hidden></ul>
         </div>
 
@@ -91,12 +94,13 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
           <h2>Was uns bei Ihrer Anfrage hilft</h2>
           <p>Je genauer wir Ihr Vorhaben kennen, desto belastbarer fällt unsere Rückmeldung aus. Hilfreich sind Angaben zu:</p>
           <ul>
-            <li><strong>Art des Gebäudes</strong> — Neubau, Umbau im laufenden Betrieb oder Sanierung im Bestand</li>
+            <li><strong>Art des Vorhabens</strong> – Neubau, Umbau im laufenden Betrieb oder Sanierung im Bestand</li>
             <li><strong>Gewerken</strong>, die Sie vergeben möchten, und ob wir sie gebündelt übernehmen sollen</li>
             <li><strong>Standort</strong> und geplantem Zeitrahmen</li>
-            <li><strong>Leistungsphase</strong> — erste Idee, laufende Planung oder fertige Ausschreibung</li>
+            <li><strong>Projektphase</strong> – erste Idee, laufende Planung oder fertige Ausschreibung</li>
             <li><strong>vorhandenen Unterlagen</strong> wie Leistungsverzeichnis, Plänen oder Bestandsaufnahmen</li>
           </ul>
+          <p class="kontakt-hilfe-finder">Sie wissen noch nicht genau, welche Gewerke Sie brauchen? Der <a href="/#leistungsfinder">Leistungsfinder</a> führt in drei Schritten zu einer Einordnung und füllt diese Anfrage vor.</p>
         </div>
 
       </div>
@@ -104,147 +108,23 @@ import Ansprechpartner from '../components/Ansprechpartner.astro';
   </section>
 
 <script>
-  import { trackEvent } from '../scripts/track';
+  import { anfrageformular } from '../scripts/anfrageformular';
 
-  const MAX_GESAMT = 15 * 1024 * 1024; // 15 MB
-
-  const form = document.getElementById('requestForm') as HTMLFormElement;
-
-  /* Kommt der Besucher aus dem Leistungsfinder, steht seine Auswahl in der
-     Adresse. Sie wird in die Projektbeschreibung übernommen, damit er nicht
-     wiederholen muss, was er dort schon beantwortet hat. Der Cursor landet
-     hinter dem vorbereiteten Text. */
-  {
-    const p = new URLSearchParams(location.search);
-    const art = p.get('art');
-    const gewerke = p.get('gewerke');
-    const phase = p.get('phase');
-
-    if (art || gewerke || phase) {
-      const zeilen = [
-        art && `Vorhaben: ${art}`,
-        gewerke && `Gewerke: ${gewerke}`,
-        phase && `Stand: ${phase}`,
-      ].filter(Boolean);
-
-      const feld = document.getElementById('fmsg') as HTMLTextAreaElement;
-      feld.value = zeilen.join('\n') + '\n\n';
-      feld.focus();
-      feld.setSelectionRange(feld.value.length, feld.value.length);
-    }
-  }
-
-  const feld = document.getElementById('uploadFeld') as HTMLElement;
-  const eingabe = document.getElementById('ffiles') as HTMLInputElement;
-  const liste = document.getElementById('uploadListe') as HTMLUListElement;
-  const status = document.getElementById('formStatus') as HTMLParagraphElement;
-
-  /* Der Browser lässt FileList nicht bearbeiten. Um einzelne Dateien wieder
-     entfernen zu können, wird die Auswahl hier geführt und über ein
-     DataTransfer-Objekt in das Eingabefeld zurückgeschrieben. */
-  let dateien: File[] = [];
-
-  const lesbar = (bytes: number) =>
-    bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' kB';
-
-  function melde(text: string, art: 'fehler' | 'erfolg' | null) {
-    if (!art) { status.hidden = true; return; }
-    status.textContent = text;
-    status.className = 'form-status ' + (art === 'fehler' ? 'ist-fehler' : 'ist-erfolg');
-    status.hidden = false;
-  }
-
-  function uebernehmen() {
-    const dt = new DataTransfer();
-    dateien.forEach((f) => dt.items.add(f));
-    eingabe.files = dt.files;
-
-    liste.innerHTML = '';
-    liste.hidden = dateien.length === 0;
-    feld.classList.toggle('is-bereit', dateien.length > 0);
-
-    dateien.forEach((f, i) => {
-      const li = document.createElement('li');
-      const name = document.createElement('span');
-      name.className = 'datei-name';
-      name.textContent = f.name;
-      const groesse = document.createElement('span');
-      groesse.className = 'datei-groesse';
-      groesse.textContent = lesbar(f.size);
-      const weg = document.createElement('button');
-      weg.type = 'button';
-      weg.setAttribute('aria-label', f.name + ' entfernen');
-      weg.textContent = '\u2715';
-      weg.addEventListener('click', () => { dateien.splice(i, 1); uebernehmen(); });
-      li.append(name, groesse, weg);
-      liste.appendChild(li);
-    });
-
-    const gesamt = dateien.reduce((s, f) => s + f.size, 0);
-    if (gesamt > MAX_GESAMT) {
-      melde(`Die Dateien sind zusammen ${lesbar(gesamt)} groß — möglich sind 15 MB. Bitte entfernen Sie eine Datei oder senden Sie sie separat per E-Mail.`, 'fehler');
-    } else {
-      melde('', null);
-    }
-  }
-
-  eingabe.addEventListener('change', () => {
-    dateien = dateien.concat(Array.from(eingabe.files || []));
-    uebernehmen();
-  });
-
-  ['dragenter', 'dragover'].forEach((e) =>
-    feld.addEventListener(e, (ev) => { ev.preventDefault(); feld.classList.add('is-bereit'); }));
-  ['dragleave', 'drop'].forEach((e) =>
-    feld.addEventListener(e, (ev) => { ev.preventDefault(); if (e === 'dragleave') feld.classList.remove('is-bereit'); }));
-  feld.addEventListener('drop', (ev: DragEvent) => {
-    dateien = dateien.concat(Array.from(ev.dataTransfer?.files || []));
-    uebernehmen();
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target as HTMLFormElement;
-
-    const gesamt = dateien.reduce((s, d) => s + d.size, 0);
-    if (gesamt > MAX_GESAMT) return;
-
-    trackEvent('anfrage_abgesendet', { anhaenge: dateien.length });
-
-    /* Mit Anhängen führt kein Weg über das E-Mail-Programm — mailto kann keine
-       Dateien mitnehmen. Die Anfrage geht dann an den Endpunkt der Seite. */
-    if (dateien.length > 0) {
-      const knopf = f.querySelector('button[type="submit"]') as HTMLButtonElement;
-      knopf.disabled = true;
-      melde('Anfrage wird gesendet …', 'erfolg');
-      try {
-        const antwort = await fetch('/api/anfrage', { method: 'POST', body: new FormData(f) });
-        if (!antwort.ok) throw new Error(String(antwort.status));
-        f.reset();
-        dateien = [];
-        uebernehmen();
-        melde('Vielen Dank — Ihre Anfrage ist bei uns eingegangen. Wir melden uns zurück.', 'erfolg');
-      } catch {
-        melde('Der Versand ist fehlgeschlagen. Bitte schreiben Sie uns direkt an info@elcon-led.com und hängen Sie Ihre Unterlagen dort an.', 'fehler');
-      } finally {
-        knopf.disabled = false;
-      }
-      return;
-    }
-
-    /* Ohne Anhänge bleibt es beim bewährten Weg über das E-Mail-Programm. */
-    const zeilen = [
-      ['Name', (f.name as unknown as HTMLInputElement).value],
-      ['Unternehmen', (f.company as unknown as HTMLInputElement).value],
-      ['E-Mail', (f.email as unknown as HTMLInputElement).value],
-      ['Telefon', (f.phone as unknown as HTMLInputElement).value],
-      ['Standort', (f.location as unknown as HTMLInputElement).value],
-    ].filter(([, wert]) => wert && wert.trim())
-     .map(([bez, wert]) => bez + ': ' + wert.trim());
-
-    const betreff = encodeURIComponent('Projektanfrage über die Website');
-    const text = encodeURIComponent(zeilen.join('\n') + '\n\n' + (f.message as unknown as HTMLTextAreaElement).value);
-    window.location.href = 'mailto:info@elcon-led.com?subject=' + betreff + '&body=' + text;
+  anfrageformular({
+    vorbelegung: { art: 'Vorhaben', gewerke: 'Gewerke', phase: 'Projektphase' },
+    entfernen: (n) => n + ' entfernen',
+    zuGross: (g) => `Die Dateien sind zusammen ${g} groß – möglich sind 15 MB. Bitte entfernen Sie eine Datei oder senden Sie sie separat per E-Mail.`,
+    sendet: 'Anfrage wird gesendet …',
+    danke: 'Vielen Dank – Ihre Anfrage ist bei uns eingegangen. Wir melden uns zurück.',
+    mailProgramm: 'Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an info@elcon-led.com. Bitte senden Sie sie dort ab.',
+    mailProgrammMitDateien: (n) => `Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Anfrage an info@elcon-led.com. Bitte hängen Sie dort Ihre Unterlagen an (${n}) und senden Sie die E-Mail ab.`,
+    fehlerEingabe: 'Bitte prüfen Sie Name, E-Mail-Adresse und Projektbeschreibung.',
+    fehlerGroesse: 'Die Anhänge sind zusammen größer als 15 MB. Bitte entfernen Sie eine Datei.',
+    fehlerTyp: 'Ein Dateiformat wird nicht unterstützt. Erlaubt sind PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF und IFC.',
+    fehlerVersand: 'Der Versand ist fehlgeschlagen. Bitte schreiben Sie uns direkt an info@elcon-led.com und hängen Sie Ihre Unterlagen dort an.',
+    felder: { name: 'Name', firma: 'Unternehmen', email: 'E-Mail', telefon: 'Telefon', standort: 'Standort' },
+    betreff: 'Projektanfrage über die Website',
+    anhangHinweis: (n) => `Unterlagen (bitte anhängen): ${n}`,
   });
 </script>
 

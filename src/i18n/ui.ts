@@ -103,6 +103,17 @@ export function pfadMitAnker(ziel: string, lang: Lang): string {
 /** Präfix einer Sprache, etwa für Verweise, die kein Gegenstück haben. */
 export const sprachPraefix = (lang: Lang) => PRAEFIX[lang];
 
+/**
+ * Ein Datenfeld in der Sprache der Seite.
+ *
+ * Die Daten führen je Feld eine deutsche und eine englische Fassung
+ * (`titel`, `titelEn`).
+ */
+export function waehle<T>(lang: Lang, de: T, en: T): T {
+  if (lang === 'de') return de;
+  return en;
+}
+
 interface NavLink {
   href: string;
   label: string;
@@ -206,7 +217,7 @@ export const UI: Record<Lang, UiTexte> = {
     zumInhalt: 'Zum Inhalt springen',
     navLabel: 'Hauptnavigation',
     menueOeffnen: 'Menü öffnen',
-    zurStartseite: 'ELCON — zur Startseite',
+    zurStartseite: 'ELCON – zur Startseite',
     nav: [
       { href: '/leistungen/', label: 'Leistungen' },
       {
@@ -225,11 +236,15 @@ export const UI: Record<Lang, UiTexte> = {
     footer: {
       leistungen: 'Leistungen',
       leistungenLinks: [
-        { href: '/leistungen/#leistungsfelder', label: 'Elektrotechnik' },
-        { href: '/leistungen/#leistungsfelder', label: 'Heizung, Klima, Lüftung, Sanitär' },
-        { href: '/leistungen/#anlagentechnik', label: 'Gebäudeautomation und MSR' },
-        { href: '/leistungen/#anlagentechnik', label: 'Brandschutz und Sicherheitstechnik' },
-        { href: '/leistungen/#leistungsfelder', label: 'Projektmanagement und Consulting' },
+        { href: '/leistungen/#elektrotechnik', label: 'Elektrotechnik' },
+        { href: '/leistungen/#hkls', label: 'Heizung, Klima, Lüftung, Sanitär' },
+        { href: '/leistungen/#kommunikationstechnik', label: 'Kommunikationstechnik' },
+        { href: '/leistungen/#beleuchtungstechnik', label: 'Beleuchtungstechnik' },
+        { href: '/leistungen/#brandschutz', label: 'Brandschutz & Sicherheitstechnik' },
+        { href: '/leistungen/#projektmanagement', label: 'Projektmanagement & Consulting' },
+        { href: '/leistungen/#netzwerktechnik', label: 'Netzwerktechnik & IT' },
+        { href: '/leistungen/#msr', label: 'MSR & Gebäudeautomation' },
+        { href: '/leistungen/#wartung', label: 'Wartung' },
       ],
       unternehmen: 'Unternehmen & Projekte',
       unternehmenLinks: [
@@ -259,8 +274,8 @@ export const UI: Record<Lang, UiTexte> = {
     finder: {
       eyebrow: 'In drei Schritten zur Anfrage',
       titel: 'Welche Leistung brauchen Sie?',
-      intro: 'Sagen Sie uns kurz, worum es geht — wir zeigen Ihnen passende Referenzen und bereiten Ihre Anfrage vor.',
-      fortschritt: ['Vorhaben', 'Gewerke', 'Stand'],
+      intro: 'Sagen Sie uns kurz, worum es geht – wir zeigen Ihnen passende Referenzen und bereiten Ihre Anfrage vor.',
+      fortschritt: ['Vorhaben', 'Gewerke', 'Projektphase'],
       frage1: 'Um was für ein Vorhaben geht es?',
       frage2: 'Welche Gewerke sollen wir übernehmen?',
       frage3: 'Wie weit ist das Vorhaben?',
@@ -342,11 +357,15 @@ export const UI: Record<Lang, UiTexte> = {
     footer: {
       leistungen: 'Services',
       leistungenLinks: [
-        { href: '/en/services/#leistungsfelder', label: 'Electrical engineering' },
-        { href: '/en/services/#leistungsfelder', label: 'Heating, air conditioning, ventilation, plumbing' },
-        { href: '/en/services/#anlagentechnik', label: 'Building automation and control' },
-        { href: '/en/services/#anlagentechnik', label: 'Fire protection and security systems' },
-        { href: '/en/services/#leistungsfelder', label: 'Project management and consulting' },
+        { href: '/en/services/#elektrotechnik', label: 'Electrical engineering' },
+        { href: '/en/services/#hkls', label: 'Heating, air conditioning, ventilation, plumbing' },
+        { href: '/en/services/#kommunikationstechnik', label: 'Communications technology' },
+        { href: '/en/services/#beleuchtungstechnik', label: 'Lighting technology' },
+        { href: '/en/services/#brandschutz', label: 'Fire protection & security systems' },
+        { href: '/en/services/#projektmanagement', label: 'Project management & consulting' },
+        { href: '/en/services/#netzwerktechnik', label: 'Network technology & IT' },
+        { href: '/en/services/#msr', label: 'Instrumentation & building automation' },
+        { href: '/en/services/#wartung', label: 'Maintenance' },
       ],
       unternehmen: 'Company & projects',
       unternehmenLinks: [
@@ -377,7 +396,7 @@ export const UI: Record<Lang, UiTexte> = {
       eyebrow: 'Three steps to your enquiry',
       titel: 'Which service do you need?',
       intro: 'Tell us briefly what your project involves — we will show you matching references and prepare your enquiry.',
-      fortschritt: ['Project', 'Trades', 'Stage'],
+      fortschritt: ['Project', 'Trades', 'Project phase'],
       frage1: 'What kind of project is it?',
       frage2: 'Which trades should we take on?',
       frage3: 'How far along is the project?',

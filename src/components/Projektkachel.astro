@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { asset } from '../lib/assets';
-import { getLang } from '../i18n/ui';
+import { getLang, waehle, projektBasis } from '../i18n/ui';
 import type { Projektreferenz } from '../data/referenzen';
 
 /* Eine Kachel der Projektübersicht.
@@ -19,20 +19,32 @@ interface Props {
 const { referenz: r } = Astro.props;
 const lang = getLang(Astro.url);
 
-const titel = lang === 'de' ? r.projektname : r.projektnameEn;
-const meta = lang === 'de' ? r.metaZeile : r.metaZeileEn;
-const text = lang === 'de' ? r.kurzText : r.kurzTextEn;
-const platte = lang === 'de' ? r.textPlatte : r.textPlatteEn;
-const basis = lang === 'de' ? '/projekte/' : '/en/projects/';
-const mehr = lang === 'de' ? 'Details ansehen' : 'View details';
-const kurz = lang === 'de' ? 'Kurzreferenz' : 'Short reference';
+const titel = waehle(lang, r.projektname, r.projektnameEn);
+/* Jahreszahl gleich unter dem Titel, hinter Land und Gewerk in Klammern —
+   z. B. „Russland · Elektrotechnik (2006)“. „ab 2018“ je Sprache. */
+const ab = waehle(lang, 'ab $1', 'since $1') as string;
+const jahr = (r.zeitraumAnzeige ? waehle(lang, r.zeitraumAnzeige.de, r.zeitraumAnzeige.en) as string : null)
+  ?? r.zeitraum?.replace(/^ab ([0-9]{4})$/, ab) ?? null;
+const metaText = waehle(lang, r.metaZeile, r.metaZeileEn);
+const stern = r.fussnote ? '*' : '';
+const meta = jahr ? `${metaText} (${jahr})${stern}` : metaText;
+const fussnote = r.fussnote ? waehle(lang, r.fussnote.de, r.fussnote.en) : null;
+const text = waehle(lang, r.kurzText, r.kurzTextEn);
+const platte = waehle(lang, r.textPlatte, r.textPlatteEn);
+const basis = projektBasis(lang);
+const mehr = waehle(lang, 'Details ansehen', 'View details');
+const mehrText = waehle(lang, 'Mehr', 'More');
+const wenigerText = waehle(lang, 'Weniger', 'Less');
+const textId = `kurztext-${r.id}`;
 
 /* Logos nur zeigen, wenn die Verwendung nicht ausdrücklich abgelehnt wurde.
    Fehlende Freigabe ist kein Grund, die Referenz ganz zu verbergen — dann
    fällt die Kachel auf die Textplatte zurück. */
 const logosErlaubt = r.logoFreigabe !== 'abgelehnt';
 const logos = logosErlaubt ? r.logos : [];
-const zeigeLogo = logos.length > 0 && r.darstellung !== 'text';
+const zeigeLogo = !r.kachelbild && logos.length > 0 && r.darstellung !== 'text';
+const kachelfoto = r.kachelbild ? asset(`/assets/projekte/${r.kachelbild.datei}`) : null;
+const kachelfotoAlt = r.kachelbild ? waehle(lang, r.kachelbild.alt, r.kachelbild.altEn) : '';
 
 const chipKlasse = {
   'logo': '',
@@ -49,20 +61,24 @@ const gross = r.darstellung === 'logo-gross' || r.darstellung === 'logo-doppelt'
   data-category={r.kategorie}
   data-typ={r.referenzTyp}
 >
-  {zeigeLogo ? (
+  {kachelfoto ? (
+    <div class="project-art-wrap">
+      <Image class="project-art" src={kachelfoto} alt={kachelfotoAlt} widths={[400, 640]} sizes="(max-width: 640px) 50vw, 300px" />
+    </div>
+  ) : zeigeLogo ? (
     <div class="project-art-wrap project-art-wrap--logo">
       <div class:list={['project-logo', gross && 'project-logo--large']}>
         {r.darstellung === 'logo-doppelt' ? (
           <div class="project-logo-dual">
             {logos.map((l) => (
               <div class="project-logo-chip">
-                <Image src={asset(`/assets/logos/${l.datei}`)} alt={lang === 'de' ? l.alt : l.altEn} />
+                <Image src={asset(`/assets/logos/${l.datei}`)} alt={waehle(lang, l.alt, l.altEn)} />
               </div>
             ))}
           </div>
         ) : (
           <div class={`project-logo-chip${chipKlasse}`}>
-            <Image src={asset(`/assets/logos/${logos[0].datei}`)} alt={lang === 'de' ? logos[0].alt : logos[0].altEn} />
+            <Image src={asset(`/assets/logos/${logos[0].datei}`)} alt={waehle(lang, logos[0].alt, logos[0].altEn)} />
           </div>
         )}
       </div>
@@ -80,11 +96,66 @@ const gross = r.darstellung === 'logo-gross' || r.darstellung === 'logo-doppelt'
         : titel}
     </h3>
     <span class="project-meta" set:html={meta} />
-    <p set:html={text} />
+    {text && <p id={textId} set:html={text} />}
+    {fussnote && <small class="project-fussnote">* {fussnote}</small>}
     {r.slug ? (
       <span class="project-mehr">{mehr} <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
     ) : (
-      <span class="project-kurz">{kurz}</span>
+      /* Karten ohne Detailseite: Ist der Text in der Kachel gekürzt, blendet
+         das Skript unten den Link „Mehr“ ein, der den Rest aufklappt. Ohne
+         gekürzten Text (oder ohne JavaScript) steht dort nichts — so bleibt
+         nichts, das einen Klick verspricht und nichts tut. Geprüft wird bei
+         jeder Größenänderung neu (Drehen des Telefons, Fensterbreite). */
+      text && (
+        <button type="button" class="project-aufklappen" aria-expanded="false" aria-controls={textId} data-kurz-knopf data-mehr={mehrText} data-weniger={wenigerText} hidden>{mehrText}</button>
+      )
     )}
   </div>
 </article>
+
+<script>
+  /* Aufklappen der Kurzreferenzen. Läuft einmal je Seite, auch wenn die
+     Komponente viele Male eingebunden ist. */
+  function pruefen(knopf: HTMLButtonElement) {
+    const text = document.getElementById(knopf.getAttribute('aria-controls') || '');
+    if (!text) return;
+    /* Aufgeklappt bleibt der Knopf stehen, sonst ließe sich nicht zuklappen.
+       Ausgeblendete Kacheln (clientHeight 0) werden nicht bewertet. */
+    if (knopf.getAttribute('aria-expanded') === 'true' || text.clientHeight === 0) return;
+    const gekuerzt = text.scrollHeight > text.clientHeight + 2;
+    knopf.hidden = !gekuerzt;
+  }
+
+  function einrichten(knopf: HTMLButtonElement) {
+    if (knopf.dataset.bereit) return;
+    knopf.dataset.bereit = '1';
+    const karte = knopf.closest('.project-card');
+    const text = document.getElementById(knopf.getAttribute('aria-controls') || '');
+    if (!karte || !text) return;
+    knopf.addEventListener('click', () => {
+      const offen = knopf.getAttribute('aria-expanded') !== 'true';
+      knopf.setAttribute('aria-expanded', String(offen));
+      knopf.textContent = (offen ? knopf.dataset.weniger : knopf.dataset.mehr) || '';
+      karte.classList.toggle('ist-aufgeklappt', offen);
+      if (!offen) pruefen(knopf);
+    });
+    pruefen(knopf);
+    if ('ResizeObserver' in window) new ResizeObserver(() => pruefen(knopf)).observe(text);
+  }
+
+  /* Ausgeblendete Kacheln („Weitere Projekte“) haben keine Höhe und wirken
+     ungekürzt. Deshalb erst prüfen, wenn der Text sichtbar wird. */
+  const knoepfe = new Map<Element, HTMLButtonElement>();
+  const beobachter = new IntersectionObserver((eintraege) => {
+    eintraege.forEach((e) => {
+      const knopf = knoepfe.get(e.target);
+      if (e.isIntersecting && knopf) { beobachter.unobserve(e.target); einrichten(knopf); }
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-kurz-knopf]').forEach((k) => {
+    const text = document.getElementById(k.getAttribute('aria-controls') || '');
+    if (!text) return;
+    knoepfe.set(text, k);
+    beobachter.observe(text);
+  });
+</script>

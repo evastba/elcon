@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { asset } from '../lib/assets';
-import { getLang, pfad } from '../i18n/ui';
+import { getLang, pfad, waehle, projektBasis } from '../i18n/ui';
 import { STARTSEITE } from '../i18n/startseite';
 import { startseitenReferenzen } from '../data/referenzen';
 
@@ -18,7 +18,12 @@ import { startseitenReferenzen } from '../data/referenzen';
 const lang = getLang(Astro.url);
 const t = STARTSEITE[lang].projekte;
 const projekte = pfad('/projekte/', lang);
-const basis = lang === 'de' ? '/projekte/' : '/en/projects/';
+const basis = projektBasis(lang);
+
+/* Zeiträume stehen in den Daten auf Deutsch („ab 2018“, „2012–2023“); nur die
+   Vorsilbe braucht eine Übersetzung. */
+const ab = waehle(lang, 'ab $1', 'since $1') as string;
+const zeitraumText = (z: string | null) => z?.replace(/^ab ([0-9]{4})$/, ab) ?? null;
 ---
 
 {startseitenReferenzen.length > 0 && (
@@ -32,16 +37,32 @@ const basis = lang === 'de' ? '/projekte/' : '/en/projects/';
 
       <div class="aktuell-grid">
         {startseitenReferenzen.map((r) => {
-          const titel = lang === 'de' ? r.projektname : r.projektnameEn;
-          const text = lang === 'de' ? r.kurzText : r.kurzTextEn;
-          const land = lang === 'de' ? r.land : r.landEn;
-          const ort = [r.ort, land].filter(Boolean).join(', ');
+          const titel = r.startseitenTitel
+            ? waehle(lang, r.startseitenTitel, r.startseitenTitelEn)
+            : waehle(lang, r.projektname, r.projektnameEn);
+          /* Laufende Projekte können auf der Startseite anders beschrieben
+             sein als in der Projektübersicht (Nord Stream 2: dort der Bau,
+             hier die laufende Wartung). */
+          const text = r.startseitenText
+            ? waehle(lang, r.startseitenText, r.startseitenTextEn)
+            : waehle(lang, r.kurzText, r.kurzTextEn);
+          /* Der Titel nennt bereits die Stadt („Stahlwerk, Salzgitter“);
+             darunter steht deshalb nur das Land. */
+          const land = waehle(lang, r.land, r.landEn);
+          const platte = waehle(lang, r.textPlatte, r.textPlatteEn);
+          const zeitraum = r.zeitraumAnzeige
+            ? waehle(lang, r.zeitraumAnzeige.de, r.zeitraumAnzeige.en) as string
+            : zeitraumText(r.zeitraum);
           const logo = r.logoFreigabe !== 'abgelehnt' ? r.logos[0] : undefined;
           return (
             <article class:list={['aktuell-karte', r.slug && 'aktuell-karte--link']}>
-              {logo && (
+              {logo && r.darstellung !== 'text' ? (
                 <div class="aktuell-logo">
-                  <Image src={asset(`/assets/logos/${logo.datei}`)} alt={lang === 'de' ? logo.alt : logo.altEn} loading="lazy" />
+                  <Image src={asset(`/assets/logos/${logo.datei}`)} alt={waehle(lang, logo.alt, logo.altEn)} loading="lazy" />
+                </div>
+              ) : (
+                <div class="aktuell-logo aktuell-logo--text">
+                  <span>{platte ?? titel}</span>
                 </div>
               )}
               <div class="aktuell-body">
@@ -51,12 +72,11 @@ const basis = lang === 'de' ? '/projekte/' : '/en/projects/';
                     : titel}
                 </h3>
                 <ul class="aktuell-daten">
-                  {ort && <li>{ort}</li>}
-                  {r.zeitraum && <li>{r.zeitraum}</li>}
+                  {land && <li>{land}</li>}
+                  {zeitraum && <li>{zeitraum}</li>}
                   {r.organisation && <li>{r.organisation}</li>}
                 </ul>
-                <p class="aktuell-text" set:html={text} />
-                {!r.slug && <span class="aktuell-marke">{t.kurzreferenz}</span>}
+                {text && <p class="aktuell-text" set:html={text} />}
               </div>
             </article>
           );

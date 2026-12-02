@@ -81,7 +81,7 @@ export const PARTNER: Partner[] = [
        Ausrüstung für Energieprojekte, unter anderem Hochspannungs-
        transformatoren, Wechselrichter, Hoch- und Mittelspannungskabel sowie
        Batteriespeicher. Wie die Zusammenarbeit mit ELCON im Einzelnen
-       aussieht, ist noch zu benennen — deshalb bleibt das Feld leer. */
+       aussieht, ist noch zu benennen – deshalb bleibt das Feld leer. */
     stichworte: ['Ausrüstung für Energieprojekte', 'Transformatoren, Kabel und Batteriespeicher'],
     stichworteEn: ['Equipment for energy projects', 'Transformers, cables and battery storage'],
     website: 'https://ampulse.energy/',
@@ -107,7 +107,7 @@ export const PARTNER: Partner[] = [
        Die Umsatzsteuer-Identifikationsnummer gehört zu diesem Unternehmen
        und darf nicht in das Impressum der ELCON LED GmbH übernommen werden;
        dort fehlt sie weiterhin. Anschrift und Amtsgericht stimmen mit denen
-       der ELCON überein — die beiden Gesellschaften teilen sich den
+       der ELCON überein – die beiden Gesellschaften teilen sich den
        Standort. */
     sitz: 'Region Hannover',
     /* Art der Zusammenarbeit laut Auftraggeber. Auf der Website der Ampulse

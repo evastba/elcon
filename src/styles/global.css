@@ -467,25 +467,33 @@ html, body { overflow-x: clip; }
     border-bottom:1px solid var(--border);
   }
   .aktuell-logo img{max-height:100%;max-width:70%;width:auto;height:auto;object-fit:contain;}
+  /* Ohne Logo eine ruhige Textplatte in derselben Höhe, damit die Reihe
+     gleichmäßig bleibt. */
+  .aktuell-logo--text span{
+    font-family:'Manrope',sans-serif;font-weight:800;font-size:1.05rem;
+    line-height:1.3;text-align:center;color:var(--text-muted);
+  }
   .aktuell-body{padding:1.2rem 1.3rem 1.3rem;display:flex;flex-direction:column;flex:1;}
   .aktuell-body h3{margin:0 0 .5rem;font-size:1.05rem;font-weight:800;line-height:1.35;color:var(--text);}
   .aktuell-daten{
     list-style:none;margin:0 0 .7rem;padding:0;
-    display:flex;flex-wrap:wrap;gap:.3rem .7rem;
+    display:flex;flex-wrap:wrap;gap:.2rem .35rem;
     font-size:.84rem;color:var(--text-muted);
   }
   .aktuell-daten li{display:flex;align-items:center;}
+  /* Trennpunkt eng wie in der Metazeile der Projektkacheln: „Ostsee · ab 2018“. */
   .aktuell-daten li + li::before{
-    content:"·";margin-right:.7rem;color:var(--border);
+    content:"·";margin-right:.35rem;
   }
   .aktuell-text{margin:0;font-size:.94rem;line-height:1.6;color:var(--text-muted);}
-  .aktuell-marke{
-    margin-top:.9rem;align-self:flex-start;
-    font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-    color:var(--text-muted);border:1px solid var(--border);
-    padding:.2rem .5rem;
-  }
   .aktuell-alle{margin-top:1.8rem;}
+  /* Karten mit Detailseite sind als Ganzes anklickbar: Der Titellink spannt
+     sein ::after-Feld über die Karte (wie bei .project-card-link). Vorher
+     zeigte die ganze Karte den Hand-Cursor, klickbar war aber nur der Titel. */
+  .aktuell-karte--link{position:relative;}
+  .aktuell-link{color:inherit;text-decoration:none;}
+  .aktuell-link::after{content:'';position:absolute;inset:0;z-index:1;}
+  .aktuell-karte--link:hover .aktuell-link{color:var(--accent-3);}
 
   /* --- Warum ELCON --------------------------------------------------------- */
   .warum-liste{
@@ -1292,9 +1300,11 @@ html, body { overflow-x: clip; }
     background:transparent;padding:.6rem 1rem;max-width:88%;max-height:74%;
     display:flex;align-items:center;justify-content:center;box-shadow:none;
   }
-  .project-logo-chip img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
-  .project-logo-chip--large{max-width:100%;max-height:97%;}
-  .project-logo-chip--sm{max-width:79%;max-height:67%;}
+  /* Feste Höhe, damit die Logos die flache Logofläche nie überragen. */
+  .project-logo > .project-logo-chip{height:74%;}
+  .project-logo-chip img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;}
+  .project-logo > .project-logo-chip--large{max-width:100%;max-height:97%;height:97%;}
+  .project-logo > .project-logo-chip--sm{max-width:79%;max-height:67%;height:67%;}
   .project-logo--large{padding:.3rem;}
   .project-logo-dual{display:flex;gap:.6rem;align-items:center;}
   .project-logo-dual .project-logo-chip{max-width:none;padding:.3rem .5rem;}
@@ -1321,6 +1331,7 @@ html, body { overflow-x: clip; }
   }
   .project-body p{
     margin:0;color:var(--text-muted);font-size:.94rem;line-height:1.55;
+    overflow-wrap:break-word;hyphens:auto;
     /* Auf drei Zeilen begrenzt, aber nie mitten im Wort: Die vollständige
        Beschreibung steht auf der Detailseite. */
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
@@ -1467,6 +1478,10 @@ html, body { overflow-x: clip; }
     box-shadow:var(--shadow);transition:transform .25s ease;z-index:300;max-width:min(90vw,420px);
   }
   .toast.show{transform:translate(-50%,0);}
+  /* Ohne Meldung unsichtbar — nicht nur außerhalb des Bildschirms. Sonst
+     erscheint das leere Feld in Screenshots, beim Drucken und auf Mobilgeräten,
+     deren Leiste die Fensterhöhe verändert. */
+  .toast:not(.show){visibility:hidden;}
 
   /* 44 Pixel, damit die Schaltfläche mit dem Daumen sicher zu treffen ist. */
   .menu-toggle-label{
@@ -1486,7 +1501,7 @@ html, body { overflow-x: clip; }
        nur eine Luecke. */
     .contact .request{margin-top:0;}
     .stat-strip{grid-template-columns:repeat(2,1fr);}
-    .project-grid{grid-template-columns:repeat(3,1fr);}
+    .project-grid{grid-template-columns:repeat(2,1fr);}
     .capability-strip{grid-template-columns:repeat(2,1fr);}
     .techscope-grid{grid-template-columns:repeat(2,1fr);}
     .values{grid-template-columns:repeat(2,1fr);}
@@ -1564,7 +1579,6 @@ html, body { overflow-x: clip; }
   .kontaktperson,
   .bewertung,
   .phase-item,
-  .project-kurz,
   .finder-referenz,
   .projekt-daten,
   .project-card,
@@ -1583,7 +1597,6 @@ html, body { overflow-x: clip; }
   .kontaktperson:hover,
   .bewertung:hover,
   .phase-item:hover,
-  .project-kurz:hover,
   .finder-referenz:hover,
   .projekt-daten:hover,
   .project-card:hover,
@@ -1606,7 +1619,6 @@ html, body { overflow-x: clip; }
   .partner-karte:focus-within,
   .kontaktperson:focus-within,
   .bewertung:focus-within,
-  .project-kurz:focus-within,
   .finder-referenz:focus-within,
   .project-card:focus-within,
   .aktuell-karte:focus-within,
@@ -1674,7 +1686,9 @@ html, body { overflow-x: clip; }
   .projekt-detail{padding-block:2.2rem 4rem;}
   .projekt-kopf{max-width:62ch;margin:1.4rem 0 2rem;}
   .projekt-kopf h1{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:800;line-height:1.2;margin:.4rem 0 0;letter-spacing:-.01em;}
-  .projekt-vorspann{margin:1rem 0 0;font-size:1.05rem;line-height:1.65;color:var(--text-muted);}
+  /* Mit .projekt-kopf davor: sonst gewinnt „.projekt-text p“ (margin-top 0)
+     und der Vorspann klebt an der Überschrift. */
+  .projekt-kopf .projekt-vorspann{margin:1rem 0 0;font-size:1.05rem;line-height:1.65;color:var(--text-muted);}
 
   /* Fließtext und Datenblock stehen nebeneinander; der Datenblock ist das
      Nachschlagewerk zum Projekt und bleibt beim Scrollen im Blick. */
@@ -1697,6 +1711,9 @@ html, body { overflow-x: clip; }
   .projekt-galerie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;}
   .projekt-galerie figure{margin:0;border:1px solid var(--border);overflow:hidden;background:var(--surface-raised);}
   .projekt-galerie img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+  /* Ein einzelnes Bild (z. B. Panorama) ungeschnitten und nicht über die Spalte hinaus vergrößert. */
+  .projekt-galerie--einzeln .projekt-galerie-grid{grid-template-columns:1fr;max-width:720px;}
+  .projekt-galerie--einzeln img{height:auto;aspect-ratio:auto;}
 
   .projekt-quelle{margin-top:2.4rem;font-size:.82rem;color:var(--text-muted);}
   .projekt-quelle a{color:var(--accent-3);}
@@ -1728,18 +1745,27 @@ html, body { overflow-x: clip; }
   /* "Details ansehen" an den Fuß der Kachel binden, damit der Hinweis in einer
      Reihe auf gleicher Höhe steht — unabhängig von der Textlänge. */
   .project-card--link{display:flex;flex-direction:column;}
-  /* Karten ohne Detailseite sagen das, statt einen Klick offenzulassen. */
-  .project-kurz{
-    margin-top:.8rem;align-self:flex-start;
-    font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-    color:var(--text-muted);border:1px solid var(--border);
-    padding:.2rem .5rem;
-  }
+  /* Alle Kacheln als Spalte, damit „Mehr“ bzw. „Details ansehen“ in einer
+     Reihe immer an der Unterkante auf gleicher Höhe steht. */
+  .project-card{display:flex;flex-direction:column;}
+  .project-card .project-body{flex:1;}
   /* display:flex hätte sonst Tailwinds [hidden]{display:none} überstimmt — bei
      gleicher Spezifität gewinnt die spätere Regel. Der Filter der Projektseite
-     blendet über das hidden-Attribut aus und hätte diese Kacheln nicht mehr
-     verbergen können. */
+     blendet über das hidden-Attribut aus. */
   .project-card[hidden]{display:none;}
+  /* „Mehr“ klappt den gekürzten Text auf: schlichter, unterstrichener Link. */
+  .project-aufklappen{
+    margin-top:auto;padding-top:.7rem;align-self:flex-start;
+    background:none;border:0;padding-left:0;padding-right:0;padding-bottom:0;cursor:pointer;
+    font:inherit;font-size:.88rem;font-weight:700;color:var(--accent-3);
+    text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;
+    position:relative;
+  }
+  /* Größere Trefferfläche für den Daumen. */
+  .project-aufklappen::before{content:'';position:absolute;inset:0 -.5rem -.6rem;}
+  .project-aufklappen:hover,.project-aufklappen:focus-visible{text-decoration-thickness:2px;}
+  .project-aufklappen[hidden]{display:none;}
+  .project-card.ist-aufgeklappt .project-body p{display:block;-webkit-line-clamp:unset;overflow:visible;}
   .project-card--link .project-body{display:flex;flex-direction:column;flex:1;}
   .project-card--link .project-mehr{margin-top:auto;padding-top:.7rem;}
 
@@ -1858,6 +1884,11 @@ html, body { overflow-x: clip; }
   }
   .upload-text{margin:0;font-size:.92rem;color:var(--text-muted);}
   .upload-text strong{color:var(--accent-3);font-weight:700;}
+  /* Erlaubte Formate und Größe stehen sichtbar am Feld, nicht erst in einer
+     Fehlermeldung. */
+  .upload-hinweis{margin:.5rem 0 0;font-size:.8rem;color:var(--text-muted);line-height:1.45;}
+  .kontakt-hilfe-finder{margin-top:1rem;}
+  .kontakt-hilfe-finder a{color:var(--accent-3);font-weight:700;}
 
   .upload-liste{list-style:none;margin:.7rem 0 0;padding:0;display:flex;flex-direction:column;gap:.4rem;}
   .upload-liste[hidden]{display:none;}
@@ -1870,11 +1901,18 @@ html, body { overflow-x: clip; }
   .upload-liste button{
     flex:none;background:none;border:0;cursor:pointer;color:var(--text-muted);
     font-size:1rem;line-height:1;padding:.1rem .3rem;
+    /* Mit dem Daumen sicher zu treffen (mind. 32 px). */
+    min-width:2rem;min-height:2rem;margin:-.3rem -.4rem -.3rem 0;
+    display:inline-flex;align-items:center;justify-content:center;
   }
+  .upload-liste button:focus-visible{outline:2px solid var(--accent-3);outline-offset:1px;}
   .upload-liste button:hover{color:var(--accent-2);}
 
   .form-status{margin:.9rem 0 0;font-size:.9rem;line-height:1.6;padding:.7rem .9rem;}
   .form-status[hidden]{display:none;}
+  /* Leer bleibt die Statuszeile als Live-Bereich im Dokument, nimmt aber
+     keinen Platz ein (siehe scripts/anfrageformular.ts). */
+  .form-status:empty{display:block;margin:0;padding:0;border:0;}
   .form-status.ist-fehler{background:#FDF2E9;border:1px solid var(--accent-2);color:var(--text);}
   .form-status.ist-erfolg{background:var(--accent-soft);border:1px solid var(--accent);color:var(--text);}
 
@@ -1955,3 +1993,8 @@ html, body { overflow-x: clip; }
     .finder-steuerung{flex-direction:column-reverse;}
     .finder-steuerung .cta-btn{justify-content:center;}
   }
+
+/* Fußnote mit Sternchen (z. B. Projekte vor Gründung der ELCON GmbH) — bewusst klein. */
+.project-fussnote{display:block;margin-top:.45rem;font-size:.72rem;line-height:1.4;color:var(--text-muted);}
+.projekt-fussnote{margin:.6rem 0 0;font-size:.78rem;line-height:1.45;color:var(--text-muted);}
+.projekt-stern{font-size:.5em;vertical-align:super;margin-left:.1em;font-weight:600;}

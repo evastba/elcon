@@ -4,34 +4,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { asset } from '../../lib/assets';
 import Projektkachel from '../../components/Projektkachel.astro';
 import Bewertungen from '../../components/Bewertungen.astro';
-import { referenzenNachTyp, beginntHistorischeGruppe } from '../../data/referenzen';
+import { sichtbareSchreiben, referenzenNachTyp, beginntHistorischeGruppe } from '../../data/referenzen';
 import { useUi } from '../../i18n/ui';
 
 /* Die Großansicht der Referenzschreiben wird erst im Browser gesetzt und kann
    deshalb nicht über die <Image>-Komponente laufen. getImage() erzeugt die
    optimierten Adressen beim Build; sie stehen als data-full am Vorschaubild. */
-const vollbildPfade = [
-  '/assets/testimonials/abb-airport-technologies-2002.jpg',
-  '/assets/testimonials/assmann-beraten-planen-2003.jpg',
-  '/assets/testimonials/beta-gmbh-2002.jpg',
-  '/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg',
-  '/assets/testimonials/bundeskanzleramt-2002.jpg',
-  '/assets/testimonials/bundestag-kansy-2002.jpg',
-  '/assets/testimonials/energiewerkstatt-2002.jpg',
-  '/assets/testimonials/expo2000-hannover-2000.jpg',
-  '/assets/testimonials/imco-moldova-vereinbarung-2002.jpg',
-  '/assets/testimonials/kaluga-brewing-company-2001.jpg',
-  '/assets/testimonials/kbc-dankschreiben-2001.jpg',
-  '/assets/testimonials/merten-2006.jpg',
-  '/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg',
-  '/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg',
-  '/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg',
-  '/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg',
-  '/assets/testimonials/rexel-valentin-klein-2002-08.jpg',
-  '/assets/testimonials/siemens-spls-2002.jpg',
-  '/assets/testimonials/sonepar-2002.jpg',
-  '/assets/testimonials/valentin-klein-rexel-2002-01.jpg',
-];
+const vollbildPfade = sichtbareSchreiben.map((s) => `/assets/testimonials/${s.datei}`);
 
 const vollbild: Record<string, string> = Object.fromEntries(
   await Promise.all(
@@ -46,16 +25,16 @@ const t = useUi(Astro.url);
 
 /* Abgeschlossene Projekte der Unternehmenshistorie stehen hinter den übrigen,
    getrennt durch eine Überschrift mit der zeitlichen Einordnung. Die Trennung
-   ergibt sich aus den Daten, nicht aus der Reihenfolge im Markup — sie kann
+   ergibt sich aus den Daten, nicht aus der Reihenfolge im Markup – sie kann
    deshalb nicht auseinanderlaufen, wenn eine Referenz umgestuft wird. */
 const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
 
 /* Das Motiv im Referenzbereich ist ein lizenziertes Shutterstock-Foto, kein
-   ELCON-Projekt. Ein reales ELCON-Projektfoto bleibt vorzuziehen — siehe
+   ELCON-Projekt. Ein reales ELCON-Projektfoto bleibt vorzuziehen – siehe
    LIVEGANG_CHECKLISTE.md, Abschnitt 10. */
 ---
 
-<BaseLayout title="Projekte & Referenzen" description="Realisierte Projekte der ELCON LED GmbH: Elektro-, HKLS- und Automatisierungstechnik für Industrie, Gewerbe und öffentliche Auftraggeber im In- und Ausland.">
+<BaseLayout title="Projekte & Referenzen" description="Realisierte Projekte von ELCON: Elektro-, HKLS- und Automatisierungstechnik für Industrie, Gewerbe und öffentliche Auftraggeber im In- und Ausland.">
 
   <section id="referenzen" style="padding-top:2.2rem;">
     <div class="wrap">
@@ -63,12 +42,12 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
       <div class="section-head" id="generalunternehmer">
         <p class="eyebrow">Ausgewählte Projekte</p>
         <h1>Realisierte Lösungen für unsere Kunden</h1>
-        <p>Vom Automobilwerk über Hotellerie und Brauereien bis zur Botschaft: ELCON hat technische Gebäudeausrüstung für Industrie, Gewerbe und öffentliche Institutionen realisiert — von Werken in Deutschland und Polen über soziale Projekte in Ostafrika bis zu Projekten in Russland, der Ukraine und Zentralasien. Eine Auswahl aus drei Jahrzehnten:</p>
+        <p>Vom Automobilwerk über Hotellerie und Brauereien bis zur Botschaft: ELCON hat technische Gebäudeausrüstung für Industrie, Gewerbe und öffentliche Institutionen realisiert – von Werken in Deutschland und Polen über soziale Projekte in Ostafrika bis zu Projekten in Russland, der Ukraine und Zentralasien. Eine Auswahl aus drei Jahrzehnten:</p>
       </div>
 
       <div class="stat-strip" style="margin-bottom:2.6rem;">
         <div><span class="stat-num" data-zaehler="60" data-suffix="+">60+</span><span class="stat-label">realisierte Projekte</span></div>
-        <div><span class="stat-num">1993</span><span class="stat-label">gegründet als ELCON LED GmbH</span></div>
+        <div><span class="stat-num">1993</span><span class="stat-label">gegründet als ELCON GmbH</span></div>
         <div><span class="stat-num">Alle</span><span class="stat-label">Gewerke aus einer Hand</span></div>
         <div><span class="stat-num" data-zaehler="3">3</span><span class="stat-label">Kontinente mit Projekterfahrung</span></div>
       </div>
@@ -155,7 +134,7 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
                   </div>
                 </div>
                 <ul class="ref-group-list">
-                  <li>Bau Grund AG</li><li>HOCHTIEF</li><li>Internationales Handelszentrum „Moskva City“</li><li>Hotel Golden Apple</li><li>Messeorganisation „Kazakhstan International Exposition“</li><li>World Class Fitness Club</li>
+                  <li>Bau Grund AG</li><li>HOCHTIEF</li><li>Internationales Handelszentrum „Moskau City“</li><li>Hotel Golden Apple</li><li>Messeorganisation „Kazakhstan International Exposition“</li><li>World Class Fitness Club</li>
                 </ul>
                 <ul class="ref-group-list" style="margin-top:.7rem;">
                   <li>AMR (Philipp Holzmann AG)</li><li>Bautech</li>
@@ -174,7 +153,7 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
                   <li>Auswärtiges Amt</li><li>Botschaft der Europäischen Union</li><li>SOS-Kinderdorf International</li><li>OSZE-Hauptquartier</li><li>OSZE-Wirtschaftsfakultät</li><li>OSZE-Regierungsgebäude</li>
                 </ul>
                 <ul class="ref-group-list two-col" style="margin-top:.7rem;">
-                  <li>OSZE-Polizeischule</li><li>Visaamt</li><li>Flughafen</li><li>Care International</li>
+                  <li>OSZE-Polizeischule</li><li>Visaamt</li><li>Flughafen</li><li>CARE International</li>
                 </ul>
               </div>
 
@@ -192,7 +171,7 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
                 </div>
                 <div class="ref-subgroup">
                   <h4>Brauereien</h4>
-                  <ul class="ref-group-list two-col"><li>Siemens: Brauerei Sosnadar</li><li>KBC – Kaluga Brewing Company</li><li>Stepan Rasin Brauerei</li><li>Tinkoff Brauerei</li><li>SABMiller</li><li>Belarus Brauerei-Gesellschaft</li><li>Baltika Brauerei Holding</li><li>Susyndar Brauerei</li><li>Huppmann Tuchenhagen Brewery Systems</li></ul>
+                  <ul class="ref-group-list two-col"><li>KBC – Kaluga Brewing Company</li><li>Stepan Rasin Brauerei</li><li>Tinkoff Brauerei</li><li>SABMiller</li><li>Belarus Brauerei-Gesellschaft</li><li>Baltika Brauerei Holding</li><li>Susyndar Brauerei</li><li>Huppmann Tuchenhagen Brewery Systems</li></ul>
                 </div>
                 <div class="ref-subgroup">
                   <h4>Büro und weitere Projekte</h4>
@@ -208,131 +187,19 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
         <div class="section-head" style="margin-bottom:1.4rem;">
           <p class="eyebrow">Kundenfeedback</p>
           <h2>Was unsere Kunden über uns sagen</h2>
-          <p>Dankschreiben und Empfehlungen von Kunden, Geschäftspartnern und Institutionen aus mehr als zwei Jahrzehnten — ein Ausschnitt aus dem ELCON-Archiv. Zum Vergrößern anklicken.</p>
+          <p>Dankschreiben und Empfehlungen von Kunden, Geschäftspartnern und Institutionen aus mehr als drei Jahrzehnten – ein Ausschnitt aus dem ELCON-Archiv. Zum Vergrößern anklicken.</p>
         </div>
         <div class="tc-viewport">
           <button type="button" class="tc-nav tc-prev" id="tcPrev" aria-label="Vorheriges Schreiben">&#8249;</button>
           <div class="tc-track" id="tcTrack">
-            <figure class="tc-slide" data-index="0">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/expo2000-hannover-2000.jpg"]} data-sender="EXPO 2000 Hannover GmbH" data-date="31. Oktober 2000" aria-label="Vergrößern: EXPO 2000 Hannover GmbH, 31. Oktober 2000">
-                <Image src={asset("/assets/testimonials/expo2000-hannover-2000.jpg")} alt="Dankschreiben EXPO 2000 Hannover GmbH für die Ticketvertriebs-Partnerschaft" />
-              </button>
-              <figcaption><strong>EXPO 2000 Hannover GmbH</strong><span>31. Oktober 2000</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="1">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/kaluga-brewing-company-2001.jpg"]} data-sender="The Kaluga Brewing Company" data-date="13. März 2001" aria-label="Vergrößern: The Kaluga Brewing Company, 13. März 2001">
-                <Image src={asset("/assets/testimonials/kaluga-brewing-company-2001.jpg")} alt="Empfehlungsschreiben The Kaluga Brewing Company" />
-              </button>
-              <figcaption><strong>The Kaluga Brewing Company</strong><span>13. März 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="2">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/kbc-dankschreiben-2001.jpg"]} data-sender="Kaluga Brewing Company" data-date="15. Juni 2001" aria-label="Vergrößern: Kaluga Brewing Company, 15. Juni 2001">
-                <Image src={asset("/assets/testimonials/kbc-dankschreiben-2001.jpg")} alt="Dankschreiben Kaluga Brewing Company" />
-              </button>
-              <figcaption><strong>Kaluga Brewing Company</strong><span>15. Juni 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="3">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg"]} data-sender="Niedersächsischer Landtag · M. Stolze MdL" data-date="17. November 2001" aria-label="Vergrößern: Niedersächsischer Landtag · M. Stolze MdL, 17. November 2001">
-                <Image src={asset("/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg")} alt="Schreiben von Michael Stolze MdL, Niedersächsischer Landtag" />
-              </button>
-              <figcaption><strong>Niedersächsischer Landtag · M. Stolze MdL</strong><span>17. November 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="4">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg"]} data-sender="Bundesamt für Bauwesen und Raumordnung" data-date="3. Januar 2002" aria-label="Vergrößern: Bundesamt für Bauwesen und Raumordnung, 3. Januar 2002">
-                <Image src={asset("/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg")} alt="Bestätigung Bundesamt für Bauwesen und Raumordnung zur Sanierung der Deutschen Botschaft Riga" />
-              </button>
-              <figcaption><strong>Bundesamt für Bauwesen und Raumordnung</strong><span>3. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="5">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/valentin-klein-rexel-2002-01.jpg"]} data-sender="Valentin Klein GmbH / Rexel" data-date="9. Januar 2002" aria-label="Vergrößern: Valentin Klein GmbH / Rexel, 9. Januar 2002">
-                <Image src={asset("/assets/testimonials/valentin-klein-rexel-2002-01.jpg")} alt="Dankschreiben Valentin Klein GmbH / Rexel Elektrotechnik" />
-              </button>
-              <figcaption><strong>Valentin Klein GmbH / Rexel</strong><span>9. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="6">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/imco-moldova-vereinbarung-2002.jpg"]} data-sender="IMCO Ltd, Chișinău" data-date="11. Januar 2002" aria-label="Vergrößern: IMCO Ltd, Chișinău, 11. Januar 2002">
-                <Image src={asset("/assets/testimonials/imco-moldova-vereinbarung-2002.jpg")} alt="Kooperationsvereinbarung ELCON GmbH und IMCO Ltd, Chișinău" />
-              </button>
-              <figcaption><strong>IMCO Ltd, Chișinău</strong><span>11. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="7">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg"]} data-sender="Ministerul Energeticii al Republicii Moldova" data-date="22. Januar 2002" aria-label="Vergrößern: Ministerul Energeticii al Republicii Moldova, 22. Januar 2002">
-                <Image src={asset("/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg")} alt="Schreiben des Energieministeriums der Republik Moldau" />
-              </button>
-              <figcaption><strong>Ministerul Energeticii al Republicii Moldova</strong><span>22. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="8">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/energiewerkstatt-2002.jpg"]} data-sender="energiewerkstatt GmbH" data-date="23. Januar 2002" aria-label="Vergrößern: energiewerkstatt GmbH, 23. Januar 2002">
-                <Image src={asset("/assets/testimonials/energiewerkstatt-2002.jpg")} alt="Dankschreiben energiewerkstatt Gesellschaft für rationelle Energieverwendung mbH" />
-              </button>
-              <figcaption><strong>energiewerkstatt GmbH</strong><span>23. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="9">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/beta-gmbh-2002.jpg"]} data-sender="beta GmbH" data-date="24. Januar 2002" aria-label="Vergrößern: beta GmbH, 24. Januar 2002">
-                <Image src={asset("/assets/testimonials/beta-gmbh-2002.jpg")} alt="Dankschreiben beta GmbH Betrieb energietechnischer Anlagen" />
-              </button>
-              <figcaption><strong>beta GmbH</strong><span>24. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="10">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundestag-kansy-2002.jpg"]} data-sender="Deutscher Bundestag · Dr.-Ing. D. Kansy MdB" data-date="24. Januar 2002" aria-label="Vergrößern: Deutscher Bundestag · Dr.-Ing. D. Kansy MdB, 24. Januar 2002">
-                <Image src={asset("/assets/testimonials/bundestag-kansy-2002.jpg")} alt="Schreiben von Dr.-Ing. Dietmar Kansy MdB, Deutscher Bundestag" />
-              </button>
-              <figcaption><strong>Deutscher Bundestag · Dr.-Ing. D. Kansy MdB</strong><span>24. Januar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="11">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg"]} data-sender="Niedersächsischer Landtag · L. von der Heide MdL" data-date="4. Februar 2002" aria-label="Vergrößern: Niedersächsischer Landtag · L. von der Heide MdL, 4. Februar 2002">
-                <Image src={asset("/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg")} alt="Schreiben von Lutz von der Heide MdL, Niedersächsischer Landtag" />
-              </button>
-              <figcaption><strong>Niedersächsischer Landtag · L. von der Heide MdL</strong><span>4. Februar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="12">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundeskanzleramt-2002.jpg"]} data-sender="Bundesrepublik Deutschland, Der Bundeskanzler" data-date="5. Februar 2002" aria-label="Vergrößern: Bundesrepublik Deutschland, Der Bundeskanzler, 5. Februar 2002">
-                <Image src={asset("/assets/testimonials/bundeskanzleramt-2002.jpg")} alt="Schreiben aus dem Bundeskanzleramt im Auftrag von Bundeskanzler Schröder" />
-              </button>
-              <figcaption><strong>Bundesrepublik Deutschland, Der Bundeskanzler</strong><span>5. Februar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="13">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/siemens-spls-2002.jpg"]} data-sender="Siemens SPLS · Jörg Mattern" data-date="28. Februar 2002" aria-label="Vergrößern: Siemens SPLS · Jörg Mattern, 28. Februar 2002">
-                <Image src={asset("/assets/testimonials/siemens-spls-2002.jpg")} alt="Dankschreiben Siemens Procurement and Logistics Services" />
-              </button>
-              <figcaption><strong>Siemens SPLS · Jörg Mattern</strong><span>28. Februar 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="14">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/abb-airport-technologies-2002.jpg"]} data-sender="ABB Airport Technologies GmbH" data-date="18. März 2002" aria-label="Vergrößern: ABB Airport Technologies GmbH, 18. März 2002">
-                <Image src={asset("/assets/testimonials/abb-airport-technologies-2002.jpg")} alt="Bestätigung ABB Airport Technologies GmbH" />
-              </button>
-              <figcaption><strong>ABB Airport Technologies GmbH</strong><span>18. März 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="15">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg"]} data-sender="Ministerul Energeticii al Republicii Moldova" data-date="2002" aria-label="Vergrößern: Ministerul Energeticii al Republicii Moldova, 2002">
-                <Image src={asset("/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg")} alt="Dankschreiben des Energieministeriums der Republik Moldau" />
-              </button>
-              <figcaption><strong>Ministerul Energeticii al Republicii Moldova</strong><span>2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="16">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/rexel-valentin-klein-2002-08.jpg"]} data-sender="REXEL Deutschland / Valentin Klein" data-date="12. August 2002" aria-label="Vergrößern: REXEL Deutschland / Valentin Klein, 12. August 2002">
-                <Image src={asset("/assets/testimonials/rexel-valentin-klein-2002-08.jpg")} alt="Dankschreiben REXEL Deutschland Elektrofachgroßhandel" />
-              </button>
-              <figcaption><strong>REXEL Deutschland / Valentin Klein</strong><span>12. August 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="17">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/sonepar-2002.jpg"]} data-sender="Sonepar Deutschland, Region Nord-Ost" data-date="14. August 2002" aria-label="Vergrößern: Sonepar Deutschland, Region Nord-Ost, 14. August 2002">
-                <Image src={asset("/assets/testimonials/sonepar-2002.jpg")} alt="Dankschreiben Sonepar Deutschland/Region Nord-Ost GmbH" />
-              </button>
-              <figcaption><strong>Sonepar Deutschland, Region Nord-Ost</strong><span>14. August 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="18">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/assmann-beraten-planen-2003.jpg"]} data-sender="ASSMANN BERATEN + PLANEN GmbH" data-date="22. April 2003" aria-label="Vergrößern: ASSMANN BERATEN + PLANEN GmbH, 22. April 2003">
-                <Image src={asset("/assets/testimonials/assmann-beraten-planen-2003.jpg")} alt="Schreiben ASSMANN BERATEN + PLANEN GmbH" />
-              </button>
-              <figcaption><strong>ASSMANN BERATEN + PLANEN GmbH</strong><span>22. April 2003</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="19">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/merten-2006.jpg"]} data-sender="Merten GmbH & Co. KG" data-date="15. Februar 2006" aria-label="Vergrößern: Merten GmbH & Co. KG, 15. Februar 2006">
-                <Image src={asset("/assets/testimonials/merten-2006.jpg")} alt="Persönliches Schreiben Merten GmbH & Co. KG" />
-              </button>
-              <figcaption><strong>Merten GmbH & Co. KG</strong><span>15. Februar 2006</span></figcaption>
-            </figure>
+            {sichtbareSchreiben.map((s, i) => (
+              <figure class="tc-slide" data-index={i}>
+                <button type="button" class="tc-thumb" data-full={vollbild[`/assets/testimonials/${s.datei}`]} data-sender={s.absender} data-date={s.datum} aria-label={`Vergrößern: ${s.absender}, ${s.datum}`}>
+                  <Image src={asset(`/assets/testimonials/${s.datei}`)} alt={s.alt} />
+                </button>
+                <figcaption><strong>{s.absender}</strong><span>{s.datum}</span></figcaption>
+              </figure>
+            ))}
           </div>
           <button type="button" class="tc-nav tc-next" id="tcNext" aria-label="Nächstes Schreiben">&#8250;</button>
         </div>
@@ -365,11 +232,10 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
 <script>
   import { trackEvent } from '../../scripts/track';
 
-  /* Filterleiste der Projektübersicht */
   /* Kennzahlen zählen beim Erscheinen hoch.
 
      Der Endwert steht im Markup, die Animation überschreibt ihn nur
-     vorübergehend — ohne JavaScript oder bei abgebrochenem Skript bleibt die
+     vorübergehend – ohne JavaScript oder bei abgebrochenem Skript bleibt die
      richtige Zahl stehen. Bei reduzierter Bewegung im Betriebssystem wird gar
      nicht animiert, die Zahl steht sofort. Die Jahreszahl 1993 und die Angabe
      "Alle" sind bewusst ausgenommen: Eine hochzählende Jahreszahl wirkt wie
@@ -411,15 +277,11 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
     felder.forEach(function(el){ beobachter.observe(el); });
   })();
 
-  /* Projektraster: zunächst nur die erste Reihe zeigen.
+  /* Projektraster: zunächst nur die vier festgesetzten Projekte zeigen
+     (data/referenzen.ts, Feld `reihenfolge`), der Rest unter „Weitere
+     Projekte anzeigen“.
 
-     Wie viele Kacheln eine Reihe fasst, hängt von der Fensterbreite ab (sechs,
-     vier oder zwei Spalten). Statt eine feste Zahl anzunehmen, wird die erste
-     Reihe am Layout abgelesen: Alle Kacheln mit demselben oberen Abstand wie
-     die erste gehören dazu. Das stimmt damit auch nach einem Filterwechsel und
-     nach Größenänderung des Fensters.
-
-     Ohne JavaScript bleiben alle Kacheln sichtbar — eingeklappt wird erst,
+     Ohne JavaScript bleiben alle Kacheln sichtbar – eingeklappt wird erst,
      wenn dieser Code läuft. */
   var rasterOffen = false;
 
@@ -444,14 +306,10 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
       return;
     }
 
-    /* Erst alle Abstände messen, dann ausblenden. Würde beides im selben
-       Durchlauf geschehen, verschöbe jedes ausgeblendete Element das Layout
-       der nachfolgenden und deren gemessener Abstand wäre falsch. */
-    var abstaende = sichtbar.map(function(k){ return k.offsetTop; });
-    var ersteReihe = abstaende[0];
     var verborgen = 0;
     sichtbar.forEach(function(k, i){
-      if(abstaende[i] > ersteReihe){ k.classList.add('is-eingeklappt'); verborgen++; }
+      /* Oben stehen immer genau die vier festgesetzten Projekte. */
+      if(i >= 4){ k.classList.add('is-eingeklappt'); verborgen++; }
     });
     /* Die Überschrift der historischen Gruppe gehört zu den Kacheln darunter.
        Bleibt davon keine sichtbar, wird sie mit eingeklappt. */
@@ -535,7 +393,7 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
        padding auf das Elternelement, nicht auf das Band selbst.
 
        Mit diesem Polster liegt das Schreiben Nr. i genau dann in der Mitte,
-       wenn der Bildlauf bei i * Schrittweite steht — darauf bauen alle
+       wenn der Bildlauf bei i * Schrittweite steht – darauf bauen alle
        folgenden Rechnungen auf. */
     /* Welches Schreiben in der Mitte steht, wird sonst aus dem Bildlauf
        zurückgerechnet. Beim Wechsel der Fensterbreite geht das schief: Die
@@ -624,7 +482,7 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
     if(nextBtn) nextBtn.addEventListener('click', function(){ zeige(Math.min(thumbs.length - 1, aktuellerIndex() + 1)); });
 
     /* Wischen auf dem Telefon und Scrollen mit der Tastatur bewegen das Band
-       ebenfalls — die Anzeige muss dem folgen, nicht nur den Pfeilen. */
+       ebenfalls – die Anzeige muss dem folgen, nicht nur den Pfeilen. */
     var wartet = false;
     track.addEventListener('scroll', function(){
       if(wartet) return;

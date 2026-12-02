@@ -1,6 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
-import ogBild from '../assets/og-vorschau.png';
+import ogDe from '../assets/og-vorschau-de.png';
+import ogEn from '../assets/og-vorschau-en.png';
+import logoBild from '../assets/logo-elcon.png';
 import { company } from '../config';
 import { getLang, UI, LANGS, anderePfad } from '../i18n/ui';
 import '../styles/global.css';
@@ -53,8 +55,13 @@ const alternativen = LANGS.map((l) => ({
 }));
 const alternativDe = new URL(anderePfad(Astro.url.pathname, 'de'), Astro.site).href;
 
+/* Vorschaubild je Sprache, 1200 × 630 px, mit dem aktuellen Logo
+   „ELCON Gebäudetechnik“. Das frühere Motiv (og-vorschau.png) zeigte noch
+   die alte Marke „ELCON Connected Engineering“ und wird nicht mehr genutzt. */
+const ogBild = { de: ogDe, en: ogEn }[lang];
 const vorschau = await getImage({ src: ogImage ?? ogBild, format: 'png', width: 1200 });
 const vorschauUrl = new URL(vorschau.src, Astro.site).href;
+const logoDatei = await getImage({ src: logoBild, format: 'png', width: 600 });
 
 /* Strukturierte Angaben zum Unternehmen. Suchmaschinen können daraus einen
    Eintrag mit Anschrift und Rufnummer bilden. */
@@ -63,7 +70,7 @@ const organisation = {
   '@type': 'Organization',
   name: company.name,
   url: Astro.site?.href,
-  logo: new URL(vorschau.src, Astro.site).href,
+  logo: new URL(logoDatei.src, Astro.site).href,
   email: company.email,
   telephone: company.phone,
   faxNumber: company.fax,
@@ -99,14 +106,20 @@ const organisation = {
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon-32.png?v=2" />
     <link rel="icon" type="image/png" sizes="512x512" href="/assets/logo-icon.png?v=2" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="ELCON LED GmbH" />
+    <meta property="og:site_name" content="ELCON Gebäudetechnik" />
     <meta property="og:locale" content={t.ogLocale} />
+    {LANGS.filter((l) => l !== lang).map((l) => (
+      <meta property="og:locale:alternate" content={UI[l].ogLocale} />
+    ))}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={kanonisch} />
     <meta property="og:image" content={vorschauUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={title} />
     <meta property="og:image:width" content={String(vorschau.attributes.width ?? 1200)} />
     <meta property="og:image:height" content={String(vorschau.attributes.height ?? 630)} />
 

@@ -6,20 +6,16 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { asset } from '../../lib/assets';
 
-/* Diese Seite wird für alle übersetzten Fassungen aus einer Datei erzeugt.
-   Oberfläche, Navigation und Fußzeile stehen bereits in der jeweiligen
-   Sprache; der Fließtext dieser Seite ist noch englisch und wird Sprache für
-   Sprache ersetzt. Ein englischer Absatz ist für den Besucher besser als eine
-   Seite, die es nicht gibt. */
+/* Englische Fassung; die deutsche steht unter src/pages/. */
 export function getStaticPaths() {
-  return LANGS.filter((l) => l !== 'de').map((lang) => ({ params: { lang } }));
+  return LANGS.filter((l) => l === 'en').map((lang) => ({ params: { lang } }));
 }
 
 const lang = getLang(Astro.url);
 
 ---
 
-<BaseLayout title="Company" description="ELCON LED GmbH: main contractor for building services engineering with 30+ years of experience — dependable, personal, from a single source.">
+<BaseLayout title="Company" description="ELCON: main contractor for building services engineering with 30+ years of experience — dependable, personal, from a single source.">
 
   <section id="companyPage" style="padding-top:2.2rem;">
     <div class="wrap">
@@ -27,7 +23,7 @@ const lang = getLang(Astro.url);
       <div class="section-head">
         <p class="eyebrow">Company</p>
         <h1>Dependable &amp; Personal.</h1>
-        <p>Grown out of the electrical contracting business founded by Wilhelm Deiters in 1953, ELCON has operated as an independent company since 1993 — today, as ELCON LED GmbH, part of the Deiters group.</p>
+        <p>Grown out of the electrical contracting business founded by Wilhelm Deiters in 1953, ELCON has operated as an independent company since 1993 — today as part of the Deiters group.</p>
       </div>
 
       <div class="company-showcase">

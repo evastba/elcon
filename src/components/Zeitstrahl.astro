@@ -1,6 +1,6 @@
 ---
 import { historie } from '../config';
-import { getLang } from '../i18n/ui';
+import { getLang, waehle } from '../i18n/ui';
 
 /* Zeitstrahl der Unternehmensgeschichte.
  *
@@ -16,11 +16,11 @@ const lang = getLang(Astro.url);
 
 const stationen = historie.map((m) => ({
   jahr: m.jahr,
-  titel: lang === 'de' ? m.titel : m.titelEn,
-  text: lang === 'de' ? m.text : m.textEn,
+  titel: waehle(lang, m.titel, m.titelEn),
+  text: waehle(lang, m.text, m.textEn),
 }));
 
-const ueberschrift = lang === 'de' ? 'Unsere Geschichte' : 'Our history';
+const ueberschrift = waehle(lang, 'Unsere Geschichte', 'Our history');
 ---
 
 {stationen.length > 0 && (

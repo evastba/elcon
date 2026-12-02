@@ -1,5 +1,5 @@
 ---
-import { LANGS } from '../../i18n/ui';
+import { LANGS, getLang } from '../../i18n/ui';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { company, ortZeile } from '../../config';
 import Ansprechpartner from '../../components/Ansprechpartner.astro';
@@ -9,18 +9,16 @@ import Ansprechpartner from '../../components/Ansprechpartner.astro';
    landet aber in demselben Postfach. So ist beim Öffnen sofort erkennbar, in
    welcher Sprache geantwortet werden sollte. */
 
-/* Diese Seite wird für alle übersetzten Fassungen aus einer Datei erzeugt.
-   Oberfläche, Navigation und Fußzeile stehen bereits in der jeweiligen
-   Sprache; der Fließtext dieser Seite ist noch englisch und wird Sprache für
-   Sprache ersetzt. Ein englischer Absatz ist für den Besucher besser als eine
-   Seite, die es nicht gibt. */
+/* Englische Fassung; die deutsche steht unter src/pages/. */
 export function getStaticPaths() {
-  return LANGS.filter((l) => l !== 'de').map((lang) => ({ params: { lang } }));
+  return LANGS.filter((l) => l === 'en').map((lang) => ({ params: { lang } }));
 }
+
+const lang = getLang(Astro.url);
 
 ---
 
-<BaseLayout title="Contact" description="Send a project enquiry to ELCON LED GmbH — Bauernstr. 34, 31275 Lehrte, Germany. Phone, email, WhatsApp and enquiry form.">
+<BaseLayout title="Contact" description="Send a project enquiry to ELCON — Bauernstr. 34, 31275 Lehrte, Germany. Phone, email, WhatsApp and enquiry form.">
 
   <section id="contact" class="contact">
     <div class="wrap kontakt-raster">
@@ -45,7 +43,7 @@ export function getStaticPaths() {
         <Ansprechpartner />
       </div>
       <form class="request" id="requestForm">
-        <input type="hidden" name="lang" value="en">
+        <input type="hidden" name="lang" value={lang}>
         <div class="form-row">
           <div class="field">
             <label for="fname">Name <span class="pflicht" aria-hidden="true">*</span></label>
@@ -76,9 +74,9 @@ export function getStaticPaths() {
             id="fmsg"
             name="message"
             required
-            lang="en"
+            lang={lang}
             spellcheck="true"
-            placeholder={"Aim of the project\nType of building / project\nTrades"}
+            placeholder={"Aim of the project\nType of project\nTrades"}
           ></textarea>
         </div>
         <div class="field">
@@ -88,13 +86,15 @@ export function getStaticPaths() {
               id="ffiles"
               name="files"
               type="file"
+              aria-describedby="uploadHinweis"
               multiple
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip,.dwg,.dxf,.ifc"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.heic,.heif,.zip,.dwg,.dxf,.ifc"
             >
             <p class="upload-text">
               <strong>Choose files</strong> or drag them here
             </p>
           </div>
+          <p class="upload-hinweis" id="uploadHinweis">PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF or IFC · up to 15 MB in total</p>
           <ul class="upload-liste" id="uploadListe" hidden></ul>
         </div>
 
@@ -109,12 +109,13 @@ export function getStaticPaths() {
           <h2>What helps us with your enquiry</h2>
           <p>The more we know about your project, the more solid our response will be. It helps to tell us about:</p>
           <ul>
-            <li><strong>the type of building</strong> — a new build, a conversion during ongoing operation, or a refurbishment of an existing building</li>
+            <li><strong>the type of project</strong> — a new build, a conversion during ongoing operation, or a refurbishment of an existing building</li>
             <li><strong>the trades</strong> you want to award, and whether we should take them on as a bundle</li>
             <li><strong>the location</strong> and the planned timescale</li>
-            <li><strong>the stage</strong> — a first idea, a design in progress, or a completed tender</li>
+            <li><strong>the project phase</strong> — a first idea, a design in progress, or a completed tender</li>
             <li><strong>the documents available</strong>, such as a bill of quantities, drawings or surveys</li>
           </ul>
+          <p class="kontakt-hilfe-finder">Not sure yet which trades you need? The <a href="/en/#leistungsfinder">service finder</a> narrows it down in three steps and pre-fills this enquiry.</p>
         </div>
 
       </div>
@@ -122,147 +123,23 @@ export function getStaticPaths() {
   </section>
 
 <script>
-  import { trackEvent } from '../../scripts/track';
+  import { anfrageformular } from '../../scripts/anfrageformular';
 
-  const MAX_GESAMT = 15 * 1024 * 1024; // 15 MB
-
-  const form = document.getElementById('requestForm') as HTMLFormElement;
-
-  /* Kommt der Besucher aus dem Leistungsfinder, steht seine Auswahl in der
-     Adresse. Sie wird in die Projektbeschreibung übernommen, damit er nicht
-     wiederholen muss, was er dort schon beantwortet hat. Der Cursor landet
-     hinter dem vorbereiteten Text. */
-  {
-    const p = new URLSearchParams(location.search);
-    const art = p.get('art');
-    const gewerke = p.get('gewerke');
-    const phase = p.get('phase');
-
-    if (art || gewerke || phase) {
-      const zeilen = [
-        art && `Project: ${art}`,
-        gewerke && `Trades: ${gewerke}`,
-        phase && `Stage: ${phase}`,
-      ].filter(Boolean);
-
-      const feld = document.getElementById('fmsg') as HTMLTextAreaElement;
-      feld.value = zeilen.join('\n') + '\n\n';
-      feld.focus();
-      feld.setSelectionRange(feld.value.length, feld.value.length);
-    }
-  }
-
-  const feld = document.getElementById('uploadFeld') as HTMLElement;
-  const eingabe = document.getElementById('ffiles') as HTMLInputElement;
-  const liste = document.getElementById('uploadListe') as HTMLUListElement;
-  const status = document.getElementById('formStatus') as HTMLParagraphElement;
-
-  /* Der Browser lässt FileList nicht bearbeiten. Um einzelne Dateien wieder
-     entfernen zu können, wird die Auswahl hier geführt und über ein
-     DataTransfer-Objekt in das Eingabefeld zurückgeschrieben. */
-  let dateien: File[] = [];
-
-  const lesbar = (bytes: number) =>
-    bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' kB';
-
-  function melde(text: string, art: 'fehler' | 'erfolg' | null) {
-    if (!art) { status.hidden = true; return; }
-    status.textContent = text;
-    status.className = 'form-status ' + (art === 'fehler' ? 'ist-fehler' : 'ist-erfolg');
-    status.hidden = false;
-  }
-
-  function uebernehmen() {
-    const dt = new DataTransfer();
-    dateien.forEach((f) => dt.items.add(f));
-    eingabe.files = dt.files;
-
-    liste.innerHTML = '';
-    liste.hidden = dateien.length === 0;
-    feld.classList.toggle('is-bereit', dateien.length > 0);
-
-    dateien.forEach((f, i) => {
-      const li = document.createElement('li');
-      const name = document.createElement('span');
-      name.className = 'datei-name';
-      name.textContent = f.name;
-      const groesse = document.createElement('span');
-      groesse.className = 'datei-groesse';
-      groesse.textContent = lesbar(f.size);
-      const weg = document.createElement('button');
-      weg.type = 'button';
-      weg.setAttribute('aria-label', 'Remove ' + f.name);
-      weg.textContent = '✕';
-      weg.addEventListener('click', () => { dateien.splice(i, 1); uebernehmen(); });
-      li.append(name, groesse, weg);
-      liste.appendChild(li);
-    });
-
-    const gesamt = dateien.reduce((s, f) => s + f.size, 0);
-    if (gesamt > MAX_GESAMT) {
-      melde(`Your files add up to ${lesbar(gesamt)} — the limit is 15 MB. Please remove a file or send it separately by email.`, 'fehler');
-    } else {
-      melde('', null);
-    }
-  }
-
-  eingabe.addEventListener('change', () => {
-    dateien = dateien.concat(Array.from(eingabe.files || []));
-    uebernehmen();
-  });
-
-  ['dragenter', 'dragover'].forEach((e) =>
-    feld.addEventListener(e, (ev) => { ev.preventDefault(); feld.classList.add('is-bereit'); }));
-  ['dragleave', 'drop'].forEach((e) =>
-    feld.addEventListener(e, (ev) => { ev.preventDefault(); if (e === 'dragleave') feld.classList.remove('is-bereit'); }));
-  feld.addEventListener('drop', (ev: DragEvent) => {
-    dateien = dateien.concat(Array.from(ev.dataTransfer?.files || []));
-    uebernehmen();
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target as HTMLFormElement;
-
-    const gesamt = dateien.reduce((s, d) => s + d.size, 0);
-    if (gesamt > MAX_GESAMT) return;
-
-    trackEvent('anfrage_abgesendet', { anhaenge: dateien.length, sprache: 'en' });
-
-    /* Mit Anhängen führt kein Weg über das E-Mail-Programm — mailto kann keine
-       Dateien mitnehmen. Die Anfrage geht dann an den Endpunkt der Seite. */
-    if (dateien.length > 0) {
-      const knopf = f.querySelector('button[type="submit"]') as HTMLButtonElement;
-      knopf.disabled = true;
-      melde('Sending your enquiry …', 'erfolg');
-      try {
-        const antwort = await fetch('/api/anfrage', { method: 'POST', body: new FormData(f) });
-        if (!antwort.ok) throw new Error(String(antwort.status));
-        f.reset();
-        dateien = [];
-        uebernehmen();
-        melde('Thank you — we have received your enquiry and will get back to you.', 'erfolg');
-      } catch {
-        melde('Sending failed. Please write to us directly at info@elcon-led.com and attach your documents there.', 'fehler');
-      } finally {
-        knopf.disabled = false;
-      }
-      return;
-    }
-
-    /* Ohne Anhänge bleibt es beim bewährten Weg über das E-Mail-Programm. */
-    const zeilen = [
-      ['Name', (f.name as unknown as HTMLInputElement).value],
-      ['Company', (f.company as unknown as HTMLInputElement).value],
-      ['Email', (f.email as unknown as HTMLInputElement).value],
-      ['Phone', (f.phone as unknown as HTMLInputElement).value],
-      ['Location', (f.location as unknown as HTMLInputElement).value],
-    ].filter(([, wert]) => wert && wert.trim())
-     .map(([bez, wert]) => bez + ': ' + wert.trim());
-
-    const betreff = encodeURIComponent('Project enquiry via the website');
-    const text = encodeURIComponent(zeilen.join('\n') + '\n\n' + (f.message as unknown as HTMLTextAreaElement).value);
-    window.location.href = 'mailto:info@elcon-led.com?subject=' + betreff + '&body=' + text;
+  anfrageformular({
+    vorbelegung: { art: 'Project', gewerke: 'Trades', phase: 'Project phase' },
+    entfernen: (n) => 'Remove ' + n,
+    zuGross: (g) => `Your files add up to ${g} — the limit is 15 MB. Please remove a file or send it separately by email.`,
+    sendet: 'Sending your enquiry …',
+    danke: 'Thank you — we have received your enquiry and will get back to you.',
+    mailProgramm: 'Your email program will open with the prepared enquiry to info@elcon-led.com. Please send it from there.',
+    mailProgrammMitDateien: (n) => `Your email program will open with the prepared enquiry to info@elcon-led.com. Please attach your documents there (${n}) and send the email.`,
+    fehlerEingabe: 'Please check your name, email address and project description.',
+    fehlerGroesse: 'Your attachments exceed 15 MB in total. Please remove a file.',
+    fehlerTyp: 'One file format is not supported. Allowed formats: PDF, Word, Excel, JPG, PNG, HEIC, ZIP, DWG, DXF and IFC.',
+    fehlerVersand: 'Sending failed. Please write to us directly at info@elcon-led.com and attach your documents there.',
+    felder: { name: 'Name', firma: 'Company', email: 'Email', telefon: 'Phone', standort: 'Location' },
+    betreff: 'Project enquiry via the website',
+    anhangHinweis: (n) => `Documents (please attach): ${n}`,
   });
 </script>
 

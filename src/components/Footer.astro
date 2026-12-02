@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Ansprechpartner from './Ansprechpartner.astro';
 import { sichtbarePartner } from '../data/partner';
 import { company, analyticsEnabled, ortZeile } from '../config';
-import { getLang, UI, pfad } from '../i18n/ui';
+import { getLang, UI, pfad, waehle } from '../i18n/ui';
 
 /* Erweiterte Fußzeile in vier Spalten.
  *
@@ -25,8 +25,8 @@ const f = t.footer;
    Startseite auch steht — sonst zeigte die Fußzeile auf eine Sprungmarke,
    die es nicht gibt. */
 const partnerSichtbar = sichtbarePartner.length > 0;
-const start = lang === 'de' ? '/' : '/en/';
-const land = lang === 'de' ? company.country : company.countryEn;
+const start = pfad('/', lang);
+const land = waehle(lang, company.country, company.countryEn);
 ---
 
 <footer class="site">

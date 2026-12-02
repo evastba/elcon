@@ -4,34 +4,13 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { asset } from '../../../lib/assets';
 import Projektkachel from '../../../components/Projektkachel.astro';
 import Bewertungen from '../../../components/Bewertungen.astro';
-import { referenzenNachTyp, beginntHistorischeGruppe } from '../../../data/referenzen';
+import { sichtbareSchreiben, referenzenNachTyp, beginntHistorischeGruppe } from '../../../data/referenzen';
 import { LANGS, useUi, pfad, getLang } from '../../../i18n/ui';
 
 /* Die Großansicht der Referenzschreiben wird erst im Browser gesetzt und kann
    deshalb nicht über die <Image>-Komponente laufen. getImage() erzeugt die
    optimierten Adressen beim Build; sie stehen als data-full am Vorschaubild. */
-const vollbildPfade = [
-  '/assets/testimonials/abb-airport-technologies-2002.jpg',
-  '/assets/testimonials/assmann-beraten-planen-2003.jpg',
-  '/assets/testimonials/beta-gmbh-2002.jpg',
-  '/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg',
-  '/assets/testimonials/bundeskanzleramt-2002.jpg',
-  '/assets/testimonials/bundestag-kansy-2002.jpg',
-  '/assets/testimonials/energiewerkstatt-2002.jpg',
-  '/assets/testimonials/expo2000-hannover-2000.jpg',
-  '/assets/testimonials/imco-moldova-vereinbarung-2002.jpg',
-  '/assets/testimonials/kaluga-brewing-company-2001.jpg',
-  '/assets/testimonials/kbc-dankschreiben-2001.jpg',
-  '/assets/testimonials/merten-2006.jpg',
-  '/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg',
-  '/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg',
-  '/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg',
-  '/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg',
-  '/assets/testimonials/rexel-valentin-klein-2002-08.jpg',
-  '/assets/testimonials/siemens-spls-2002.jpg',
-  '/assets/testimonials/sonepar-2002.jpg',
-  '/assets/testimonials/valentin-klein-rexel-2002-01.jpg',
-];
+const vollbildPfade = sichtbareSchreiben.map((s) => `/assets/testimonials/${s.datei}`);
 
 const vollbild: Record<string, string> = Object.fromEntries(
   await Promise.all(
@@ -54,20 +33,16 @@ const ersteHistorische = referenzenNachTyp.findIndex(beginntHistorischeGruppe);
    ELCON-Projekt. Ein reales ELCON-Projektfoto bleibt vorzuziehen — siehe
    LIVEGANG_CHECKLISTE.md, Abschnitt 10. */
 
-/* Diese Seite wird für alle übersetzten Fassungen aus einer Datei erzeugt.
-   Oberfläche, Navigation und Fußzeile stehen bereits in der jeweiligen
-   Sprache; der Fließtext dieser Seite ist noch englisch und wird Sprache für
-   Sprache ersetzt. Ein englischer Absatz ist für den Besucher besser als eine
-   Seite, die es nicht gibt. */
+/* Englische Fassung; die deutsche steht unter src/pages/. */
 export function getStaticPaths() {
-  return LANGS.filter((l) => l !== 'de').map((lang) => ({ params: { lang } }));
+  return LANGS.filter((l) => l === 'en').map((lang) => ({ params: { lang } }));
 }
 
 const lang = getLang(Astro.url);
 
 ---
 
-<BaseLayout title="Projects & references" description="Projects delivered by ELCON LED GmbH: electrical, HVAC and automation systems for industrial, commercial and public sector clients in Germany and abroad.">
+<BaseLayout title="Projects & references" description="Projects delivered by ELCON: electrical, HVAC and automation systems for industrial, commercial and public sector clients in Germany and abroad.">
 
   <section id="references" style="padding-top:2.2rem;">
     <div class="wrap">
@@ -80,7 +55,7 @@ const lang = getLang(Astro.url);
 
       <div class="stat-strip" style="margin-bottom:2.6rem;">
         <div><span class="stat-num" data-zaehler="60" data-suffix="+">60+</span><span class="stat-label">projects delivered</span></div>
-        <div><span class="stat-num">1993</span><span class="stat-label">founded as ELCON LED GmbH</span></div>
+        <div><span class="stat-num">1993</span><span class="stat-label">founded as ELCON GmbH</span></div>
         <div><span class="stat-num">All</span><span class="stat-label">trades from a single source</span></div>
         <div><span class="stat-num" data-zaehler="3">3</span><span class="stat-label">continents with project experience</span></div>
       </div>
@@ -167,7 +142,7 @@ const lang = getLang(Astro.url);
                   </div>
                 </div>
                 <ul class="ref-group-list">
-                  <li>Bau Grund AG</li><li>HOCHTIEF</li><li>Moskva City International Business Center</li><li>Hotel Golden Apple</li><li>Exhibition organiser &#8220;Kazakhstan International Exposition&#8221;</li><li>World Class Fitness Club</li>
+                  <li>Bau Grund AG</li><li>HOCHTIEF</li><li>Moscow City International Business Center</li><li>Hotel Golden Apple</li><li>Exhibition organiser &#8220;Kazakhstan International Exposition&#8221;</li><li>World Class Fitness Club</li>
                 </ul>
                 <ul class="ref-group-list" style="margin-top:.7rem;">
                   <li>AMR (Philipp Holzmann AG)</li><li>Bautech</li>
@@ -186,7 +161,7 @@ const lang = getLang(Astro.url);
                   <li>German Federal Foreign Office</li><li>Delegation of the European Union</li><li>SOS Children&#8217;s Villages International</li><li>OSCE headquarters</li><li>OSCE faculty of economics</li><li>OSCE government building</li>
                 </ul>
                 <ul class="ref-group-list two-col" style="margin-top:.7rem;">
-                  <li>OSCE police school</li><li>Visa office</li><li>Airport</li><li>Care International</li>
+                  <li>OSCE police school</li><li>Visa office</li><li>Airport</li><li>CARE International</li>
                 </ul>
               </div>
 
@@ -204,7 +179,7 @@ const lang = getLang(Astro.url);
                 </div>
                 <div class="ref-subgroup">
                   <h4>Breweries</h4>
-                  <ul class="ref-group-list two-col"><li>Siemens: Sosnadar brewery</li><li>KBC – Kaluga Brewing Company</li><li>Stepan Razin brewery</li><li>Tinkoff brewery</li><li>SABMiller</li><li>Belarus brewing company</li><li>Baltika Brewery Holding</li><li>Susyndar brewery</li><li>Huppmann Tuchenhagen Brewery Systems</li></ul>
+                  <ul class="ref-group-list two-col"><li>KBC – Kaluga Brewing Company</li><li>Stepan Razin brewery</li><li>Tinkoff brewery</li><li>SABMiller</li><li>Belarus brewing company</li><li>Baltika Brewery Holding</li><li>Susyndar brewery</li><li>Huppmann Tuchenhagen Brewery Systems</li></ul>
                 </div>
                 <div class="ref-subgroup">
                   <h4>Offices and other projects</h4>
@@ -220,131 +195,19 @@ const lang = getLang(Astro.url);
         <div class="section-head" style="margin-bottom:1.4rem;">
           <p class="eyebrow">Client feedback</p>
           <h2>What our clients say about us</h2>
-          <p>Letters of thanks and recommendations from clients, business partners and institutions spanning more than two decades — a selection from the ELCON archive. Click to enlarge.</p>
+          <p>Letters of thanks and recommendations from clients, business partners and institutions spanning more than three decades — a selection from the ELCON archive. Click to enlarge.</p>
         </div>
         <div class="tc-viewport">
           <button type="button" class="tc-nav tc-prev" id="tcPrev" aria-label="Previous letter">&#8249;</button>
           <div class="tc-track" id="tcTrack">
-            <figure class="tc-slide" data-index="0">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/expo2000-hannover-2000.jpg"]} data-sender="EXPO 2000 Hannover GmbH" data-date="31 October 2000" aria-label="Enlarge: EXPO 2000 Hannover GmbH, 31 October 2000">
-                <Image src={asset("/assets/testimonials/expo2000-hannover-2000.jpg")} alt="Letter of thanks from EXPO 2000 Hannover GmbH for the ticket sales partnership" />
-              </button>
-              <figcaption><strong>EXPO 2000 Hannover GmbH</strong><span>31 October 2000</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="1">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/kaluga-brewing-company-2001.jpg"]} data-sender="The Kaluga Brewing Company" data-date="13 March 2001" aria-label="Enlarge: The Kaluga Brewing Company, 13 March 2001">
-                <Image src={asset("/assets/testimonials/kaluga-brewing-company-2001.jpg")} alt="Letter of recommendation from The Kaluga Brewing Company" />
-              </button>
-              <figcaption><strong>The Kaluga Brewing Company</strong><span>13 March 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="2">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/kbc-dankschreiben-2001.jpg"]} data-sender="Kaluga Brewing Company" data-date="15 June 2001" aria-label="Enlarge: Kaluga Brewing Company, 15 June 2001">
-                <Image src={asset("/assets/testimonials/kbc-dankschreiben-2001.jpg")} alt="Letter of thanks from Kaluga Brewing Company" />
-              </button>
-              <figcaption><strong>Kaluga Brewing Company</strong><span>15 June 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="3">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg"]} data-sender="Lower Saxony State Parliament · M. Stolze MdL" data-date="17 November 2001" aria-label="Enlarge: Lower Saxony State Parliament · M. Stolze MdL, 17 November 2001">
-                <Image src={asset("/assets/testimonials/niedersaechsischer-landtag-stolze-2001.jpg")} alt="Letter from Michael Stolze, member of the Lower Saxony state parliament" />
-              </button>
-              <figcaption><strong>Lower Saxony State Parliament · M. Stolze MdL</strong><span>17 November 2001</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="4">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg"]} data-sender="German Federal Office for Building and Regional Planning" data-date="3 January 2002" aria-label="Enlarge: German Federal Office for Building and Regional Planning, 3 January 2002">
-                <Image src={asset("/assets/testimonials/bundesamt-bauwesen-riga-2002.jpg")} alt="Confirmation from the German Federal Office for Building and Regional Planning regarding the refurbishment of the German Embassy in Riga" />
-              </button>
-              <figcaption><strong>German Federal Office for Building and Regional Planning</strong><span>3 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="5">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/valentin-klein-rexel-2002-01.jpg"]} data-sender="Valentin Klein GmbH / Rexel" data-date="9 January 2002" aria-label="Enlarge: Valentin Klein GmbH / Rexel, 9 January 2002">
-                <Image src={asset("/assets/testimonials/valentin-klein-rexel-2002-01.jpg")} alt="Letter of thanks from Valentin Klein GmbH / Rexel Elektrotechnik" />
-              </button>
-              <figcaption><strong>Valentin Klein GmbH / Rexel</strong><span>9 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="6">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/imco-moldova-vereinbarung-2002.jpg"]} data-sender="IMCO Ltd, Chișinău" data-date="11 January 2002" aria-label="Enlarge: IMCO Ltd, Chișinău, 11 January 2002">
-                <Image src={asset("/assets/testimonials/imco-moldova-vereinbarung-2002.jpg")} alt="Cooperation agreement between ELCON GmbH and IMCO Ltd, Chișinău" />
-              </button>
-              <figcaption><strong>IMCO Ltd, Chișinău</strong><span>11 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="7">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg"]} data-sender="Ministerul Energeticii al Republicii Moldova" data-date="22 January 2002" aria-label="Enlarge: Ministerul Energeticii al Republicii Moldova, 22 January 2002">
-                <Image src={asset("/assets/testimonials/ministerul-energeticii-moldova-2002-01.jpg")} alt="Letter from the Ministry of Energy of the Republic of Moldova" />
-              </button>
-              <figcaption><strong>Ministerul Energeticii al Republicii Moldova</strong><span>22 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="8">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/energiewerkstatt-2002.jpg"]} data-sender="energiewerkstatt GmbH" data-date="23 January 2002" aria-label="Enlarge: energiewerkstatt GmbH, 23 January 2002">
-                <Image src={asset("/assets/testimonials/energiewerkstatt-2002.jpg")} alt="Letter of thanks from energiewerkstatt Gesellschaft für rationelle Energieverwendung mbH" />
-              </button>
-              <figcaption><strong>energiewerkstatt GmbH</strong><span>23 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="9">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/beta-gmbh-2002.jpg"]} data-sender="beta GmbH" data-date="24 January 2002" aria-label="Enlarge: beta GmbH, 24 January 2002">
-                <Image src={asset("/assets/testimonials/beta-gmbh-2002.jpg")} alt="Letter of thanks from beta GmbH Betrieb energietechnischer Anlagen" />
-              </button>
-              <figcaption><strong>beta GmbH</strong><span>24 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="10">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundestag-kansy-2002.jpg"]} data-sender="German Bundestag · Dr.-Ing. D. Kansy MdB" data-date="24 January 2002" aria-label="Enlarge: German Bundestag · Dr.-Ing. D. Kansy MdB, 24 January 2002">
-                <Image src={asset("/assets/testimonials/bundestag-kansy-2002.jpg")} alt="Letter from Dr.-Ing. Dietmar Kansy, member of the German Bundestag" />
-              </button>
-              <figcaption><strong>German Bundestag · Dr.-Ing. D. Kansy MdB</strong><span>24 January 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="11">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg"]} data-sender="Lower Saxony State Parliament · L. von der Heide MdL" data-date="4 February 2002" aria-label="Enlarge: Lower Saxony State Parliament · L. von der Heide MdL, 4 February 2002">
-                <Image src={asset("/assets/testimonials/niedersaechsischer-landtag-heide-2002.jpg")} alt="Letter from Lutz von der Heide, member of the Lower Saxony state parliament" />
-              </button>
-              <figcaption><strong>Lower Saxony State Parliament · L. von der Heide MdL</strong><span>4 February 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="12">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/bundeskanzleramt-2002.jpg"]} data-sender="Federal Republic of Germany, The Federal Chancellor" data-date="5 February 2002" aria-label="Enlarge: Federal Republic of Germany, The Federal Chancellor, 5 February 2002">
-                <Image src={asset("/assets/testimonials/bundeskanzleramt-2002.jpg")} alt="Letter from the German Federal Chancellery on behalf of Chancellor Schröder" />
-              </button>
-              <figcaption><strong>Federal Republic of Germany, The Federal Chancellor</strong><span>5 February 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="13">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/siemens-spls-2002.jpg"]} data-sender="Siemens SPLS · Jörg Mattern" data-date="28 February 2002" aria-label="Enlarge: Siemens SPLS · Jörg Mattern, 28 February 2002">
-                <Image src={asset("/assets/testimonials/siemens-spls-2002.jpg")} alt="Letter of thanks from Siemens Procurement and Logistics Services" />
-              </button>
-              <figcaption><strong>Siemens SPLS · Jörg Mattern</strong><span>28 February 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="14">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/abb-airport-technologies-2002.jpg"]} data-sender="ABB Airport Technologies GmbH" data-date="18 March 2002" aria-label="Enlarge: ABB Airport Technologies GmbH, 18 March 2002">
-                <Image src={asset("/assets/testimonials/abb-airport-technologies-2002.jpg")} alt="Confirmation from ABB Airport Technologies GmbH" />
-              </button>
-              <figcaption><strong>ABB Airport Technologies GmbH</strong><span>18 March 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="15">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg"]} data-sender="Ministerul Energeticii al Republicii Moldova" data-date="2002" aria-label="Enlarge: Ministerul Energeticii al Republicii Moldova, 2002">
-                <Image src={asset("/assets/testimonials/ministerul-energeticii-moldova-2002-02.jpg")} alt="Letter of thanks from the Ministry of Energy of the Republic of Moldova" />
-              </button>
-              <figcaption><strong>Ministerul Energeticii al Republicii Moldova</strong><span>2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="16">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/rexel-valentin-klein-2002-08.jpg"]} data-sender="REXEL Deutschland / Valentin Klein" data-date="12 August 2002" aria-label="Enlarge: REXEL Deutschland / Valentin Klein, 12 August 2002">
-                <Image src={asset("/assets/testimonials/rexel-valentin-klein-2002-08.jpg")} alt="Letter of thanks from REXEL Deutschland electrical wholesalers" />
-              </button>
-              <figcaption><strong>REXEL Deutschland / Valentin Klein</strong><span>12 August 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="17">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/sonepar-2002.jpg"]} data-sender="Sonepar Deutschland, Region Nord-Ost" data-date="14 August 2002" aria-label="Enlarge: Sonepar Deutschland, Region Nord-Ost, 14 August 2002">
-                <Image src={asset("/assets/testimonials/sonepar-2002.jpg")} alt="Letter of thanks from Sonepar Deutschland/Region Nord-Ost GmbH" />
-              </button>
-              <figcaption><strong>Sonepar Deutschland, Region Nord-Ost</strong><span>14 August 2002</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="18">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/assmann-beraten-planen-2003.jpg"]} data-sender="ASSMANN BERATEN + PLANEN GmbH" data-date="22 April 2003" aria-label="Enlarge: ASSMANN BERATEN + PLANEN GmbH, 22 April 2003">
-                <Image src={asset("/assets/testimonials/assmann-beraten-planen-2003.jpg")} alt="Letter from ASSMANN BERATEN + PLANEN GmbH" />
-              </button>
-              <figcaption><strong>ASSMANN BERATEN + PLANEN GmbH</strong><span>22 April 2003</span></figcaption>
-            </figure>
-            <figure class="tc-slide" data-index="19">
-              <button type="button" class="tc-thumb" data-full={vollbild["/assets/testimonials/merten-2006.jpg"]} data-sender="Merten GmbH & Co. KG" data-date="15 February 2006" aria-label="Enlarge: Merten GmbH & Co. KG, 15 February 2006">
-                <Image src={asset("/assets/testimonials/merten-2006.jpg")} alt="Personal letter from Merten GmbH & Co. KG" />
-              </button>
-              <figcaption><strong>Merten GmbH & Co. KG</strong><span>15 February 2006</span></figcaption>
-            </figure>
+            {sichtbareSchreiben.map((s, i) => (
+              <figure class="tc-slide" data-index={i}>
+                <button type="button" class="tc-thumb" data-full={vollbild[`/assets/testimonials/${s.datei}`]} data-sender={s.absenderEn} data-date={s.datumEn} aria-label={`Enlarge: ${s.absenderEn}, ${s.datumEn}`}>
+                  <Image src={asset(`/assets/testimonials/${s.datei}`)} alt={s.altEn} />
+                </button>
+                <figcaption><strong>{s.absenderEn}</strong><span>{s.datumEn}</span></figcaption>
+              </figure>
+            ))}
           </div>
           <button type="button" class="tc-nav tc-next" id="tcNext" aria-label="Next letter">&#8250;</button>
         </div>
@@ -377,7 +240,6 @@ const lang = getLang(Astro.url);
 <script>
   import { trackEvent } from '../../../scripts/track';
 
-  /* Filterleiste der Projektübersicht */
   /* Kennzahlen zählen beim Erscheinen hoch.
 
      Der Endwert steht im Markup, die Animation überschreibt ihn nur
@@ -423,13 +285,9 @@ const lang = getLang(Astro.url);
     felder.forEach(function(el){ beobachter.observe(el); });
   })();
 
-  /* Projektraster: zunächst nur die erste Reihe zeigen.
-
-     Wie viele Kacheln eine Reihe fasst, hängt von der Fensterbreite ab (sechs,
-     vier oder zwei Spalten). Statt eine feste Zahl anzunehmen, wird die erste
-     Reihe am Layout abgelesen: Alle Kacheln mit demselben oberen Abstand wie
-     die erste gehören dazu. Das stimmt damit auch nach einem Filterwechsel und
-     nach Größenänderung des Fensters.
+  /* Projektraster: zunächst nur die vier festgesetzten Projekte zeigen
+     (data/referenzen.ts, Feld `reihenfolge`), der Rest unter „Weitere
+     Projekte anzeigen“.
 
      Ohne JavaScript bleiben alle Kacheln sichtbar — eingeklappt wird erst,
      wenn dieser Code läuft. */
@@ -456,14 +314,10 @@ const lang = getLang(Astro.url);
       return;
     }
 
-    /* Erst alle Abstände messen, dann ausblenden. Würde beides im selben
-       Durchlauf geschehen, verschöbe jedes ausgeblendete Element das Layout
-       der nachfolgenden und deren gemessener Abstand wäre falsch. */
-    var abstaende = sichtbar.map(function(k){ return k.offsetTop; });
-    var ersteReihe = abstaende[0];
     var verborgen = 0;
     sichtbar.forEach(function(k, i){
-      if(abstaende[i] > ersteReihe){ k.classList.add('is-eingeklappt'); verborgen++; }
+      /* Oben stehen immer genau die vier festgesetzten Projekte. */
+      if(i >= 4){ k.classList.add('is-eingeklappt'); verborgen++; }
     });
     /* Die Überschrift der historischen Gruppe gehört zu den Kacheln darunter.
        Bleibt davon keine sichtbar, wird sie mit eingeklappt. */

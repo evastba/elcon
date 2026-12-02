@@ -1,0 +1,12 @@
+{
+  "name": "ELCON Gebäudetechnik",
+  "short_name": "ELCON",
+  "icons": [
+    { "src": "/assets/logo-icon-32.png?v=2", "sizes": "32x32", "type": "image/png" },
+    { "src": "/assets/apple-touch-icon.png?v=2", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/logo-icon.png?v=2", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#25733A",
+  "background_color": "#ffffff",
+  "display": "browser"
+}

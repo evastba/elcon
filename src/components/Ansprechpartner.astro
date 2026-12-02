@@ -1,6 +1,6 @@
 ---
 import { sichtbareAnsprechpartner } from '../config';
-import { getLang, UI } from '../i18n/ui';
+import { getLang, UI, waehle } from '../i18n/ui';
 
 /* Ansprechpartner der ELCON LED GmbH.
  *
@@ -36,9 +36,9 @@ const initialen = (v: string, n: string) => (v.charAt(0) + n.charAt(0)).toUpperC
         <span class="kontaktperson-initialen" aria-hidden="true">{initialen(p.vorname, p.nachname)}</span>
         <div class="kontaktperson-text">
           <p class="kontaktperson-name">{`${p.vorname} ${p.nachname}`}</p>
-          <p class="kontaktperson-funktion">{lang === 'de' ? p.funktion : p.funktionEn}</p>
-          {(lang === 'de' ? p.bereich : p.bereichEn) && (
-            <p class="kontaktperson-bereich">{lang === 'de' ? p.bereich : p.bereichEn}</p>
+          <p class="kontaktperson-funktion">{waehle(lang, p.funktion, p.funktionEn)}</p>
+          {waehle(lang, p.bereich, p.bereichEn) && (
+            <p class="kontaktperson-bereich">{waehle(lang, p.bereich, p.bereichEn)}</p>
           )}
           <ul class="kontaktperson-wege">
             {p.telefon && p.telefonHref && (

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { legalLastUpdated, legalLastUpdatedEn } from '../config';
-import { getLang, UI } from '../i18n/ui';
+import { getLang, UI, pfad, waehle } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -15,14 +15,14 @@ const pageHeading = heading ?? title;
 
 const lang = getLang(Astro.url);
 const t = UI[lang];
-const stand = lang === 'de' ? legalLastUpdated : legalLastUpdatedEn;
+const stand = waehle(lang, legalLastUpdated, legalLastUpdatedEn);
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="legal-page">
     <div class="wrap">
       <nav class="legal-breadcrumb" aria-label={t.brotkrumen}>
-        <a href={lang === 'de' ? '/' : '/en/'}>{t.startseite}</a>
+        <a href={pfad('/', lang)}>{t.startseite}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{pageHeading}</span>
       </nav>

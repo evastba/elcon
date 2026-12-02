@@ -1,7 +1,7 @@
 ---
 import { PROJEKTARTEN, GEWERKE, PHASEN } from '../data/finder';
 import { PROJEKTDETAILS } from '../data/projekte';
-import { getLang, UI, pfad } from '../i18n/ui';
+import { getLang, UI, pfad, waehle, projektBasis as basisFuer } from '../i18n/ui';
 
 /* Der Finder führt in drei Schritten zur Anfrage. Die Auswahl bleibt im
    Browser; übergeben wird nur das Ergebnis an das Anfrageformular, über
@@ -11,7 +11,7 @@ import { getLang, UI, pfad } from '../i18n/ui';
 const lang = getLang(Astro.url);
 const t = UI[lang].finder;
 const kontaktPfad = pfad('/kontakt/', lang);
-const projektBasis = lang === 'de' ? '/projekte/' : '/en/projects/';
+const projektBasis = basisFuer(lang);
 
 /* Titel der Referenzprojekte für die Ergebnisanzeige bereitstellen. */
 const projektTitel = Object.fromEntries(
@@ -24,20 +24,20 @@ const projektTitel = Object.fromEntries(
 
 const arten = PROJEKTARTEN.map((a) => ({
   id: a.id,
-  label: lang === 'de' ? a.label : a.labelEn,
-  beschreibung: lang === 'de' ? a.beschreibung : a.beschreibungEn,
+  label: waehle(lang, a.label, a.labelEn),
+  beschreibung: waehle(lang, a.beschreibung, a.beschreibungEn),
 }));
 const gewerke = GEWERKE.map((g) => ({
   id: g.id,
-  label: lang === 'de' ? g.label : g.labelEn,
-  beschreibung: lang === 'de' ? g.beschreibung : g.beschreibungEn,
+  label: waehle(lang, g.label, g.labelEn),
+  beschreibung: waehle(lang, g.beschreibung, g.beschreibungEn),
   leistungsbereich: g.leistungsbereich,
   projekte: g.projekte,
 }));
 const phasen = PHASEN.map((p) => ({
   id: p.id,
-  label: lang === 'de' ? p.label : p.labelEn,
-  beschreibung: lang === 'de' ? p.beschreibung : p.beschreibungEn,
+  label: waehle(lang, p.label, p.labelEn),
+  beschreibung: waehle(lang, p.beschreibung, p.beschreibungEn),
 }));
 ---
 
